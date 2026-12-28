@@ -56,30 +56,12 @@ export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
   },
   {
     id: 'slide-4',
-    title: 'Royal Crimson HD Bridal & Mehndi',
-    subtitle: 'Glittery plum-rose eyeshadow, golden tikka & deep-stain bridal henna',
-    image: '/images/real/pexels-bride-3.jpg',
-  },
-  {
-    id: 'slide-5',
-    title: 'Heritage Maroon Lehenga & Kaleere',
-    subtitle: 'Full zardozi bridal lehenga, crimson chooda & cascading gold kaleere',
-    image: '/images/real/bride-ornate-closeup.jpg',
-  },
-  {
-    id: 'slide-6',
-    title: 'Blush Pink Mirror-Work Reception Glam',
-    subtitle: 'Soft-glam satin skin, ruby-diamond set & rosy reception glow',
-    image: '/images/real/bride-pink-lehenga.jpg',
-  },
-  {
-    id: 'slide-7',
     title: 'Couture Red Zardozi Editorial Bride',
     subtitle: 'Sculpted cheekbone highlight, bold crimson lip & statement polki choker',
     image: '/images/real/bride-wedding-model.jpg',
   },
   {
-    id: 'slide-8',
+    id: 'slide-5',
     title: 'Mehak Signature Soft-Glam Bride',
     subtitle: 'Rose-gold eye shimmer, glass-skin radiance & floral studio framing',
     image: '/images/mehak-hero-editorial.jpg',
@@ -191,7 +173,7 @@ interface ParlourContextValue {
 
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'mehak_parlour_v7';
+const STORAGE_KEY = 'mehak_parlour_v8';
 
 function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
   if (totalSpent >= 10000) return 'Diamond';

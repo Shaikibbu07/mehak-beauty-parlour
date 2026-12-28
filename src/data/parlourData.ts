@@ -326,7 +326,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-br-3',
-    image: '/images/real/bride-ornate-closeup.jpg',
+    image: '/images/real/bride-punjabi-red.jpg',
     name: 'Complete Wedding + Reception Combo',
     category: 'Bridal Packages',
     price: 24999,
@@ -890,10 +890,10 @@ export const INITIAL_REVIEWS: ReviewItem[] = [
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: 'gal-real-1',
-    title: 'Royal Crimson HD Bridal Look',
+    title: 'Temple Gold & Crimson Silk Bridal Look',
     category: 'Bridal',
-    image: '/images/real/pexels-bride-3.jpg',
-    caption: 'Glittery plum-rose eyeshadow, nath, tikka & dark-stain bridal mehndi.',
+    image: '/images/real/bride-south-gold.jpg',
+    caption: 'Crimson Kanjivaram silk, jasmine gajra bun & heirloom kasu mala.',
     permissionApproved: true,
   },
   {
