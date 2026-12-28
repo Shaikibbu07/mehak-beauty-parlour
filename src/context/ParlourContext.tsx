@@ -68,21 +68,9 @@ export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
   },
   {
     id: 'slide-6',
-    title: 'Temple Gold & Silk Bridal Signature',
-    subtitle: 'Crimson Kanjivaram silk, jasmine gajra bun, kasu mala & berry lips',
-    image: '/images/real/bride-south-gold.jpg',
-  },
-  {
-    id: 'slide-7',
-    title: 'Punjabi Crimson Velvet & Emerald Nath',
-    subtitle: 'Dewy bronze glow, kundan maang tikka & heirloom emerald polki set',
-    image: '/images/real/bride-punjabi-red.jpg',
-  },
-  {
-    id: 'slide-8',
-    title: 'Ivory Pastel Kundan Matha Patti Look',
-    subtitle: 'Layered kundan choker, plum shimmer eyes & signature bridal nath',
-    image: '/images/real/pexels-bride-kundan.jpg',
+    title: 'Classic Silk Saree Draping & Styling',
+    subtitle: 'Crisp Kanjivaram & Banarasi pleats, hair styling & soft-glam finish',
+    image: '/images/real/srv-saree-1.jpg',
   },
 ];
 
@@ -191,7 +179,7 @@ interface ParlourContextValue {
 
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'mehak_parlour_v9';
+const STORAGE_KEY = 'mehak_parlour_v10';
 
 function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
   if (totalSpent >= 10000) return 'Diamond';
