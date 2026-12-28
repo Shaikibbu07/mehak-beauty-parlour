@@ -38,33 +38,51 @@ export interface BridalSlide {
 export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
   {
     id: 'slide-1',
+    title: 'Royal Maroon & Emerald Polki Bride',
+    subtitle: 'Gold veil, smoky-rose eyes, statement nath & heritage choker',
+    image: '/images/real/user-bride-1.webp',
+  },
+  {
+    id: 'slide-2',
+    title: 'South Indian Crimson Silk & Temple Gold',
+    subtitle: 'Kanjivaram drape, temple kasu mala, vaddanam & soft berry lips',
+    image: '/images/real/user-bride-6.jpg',
+  },
+  {
+    id: 'slide-3',
+    title: 'Live Bridal Eye Artistry & Kundan Glow',
+    subtitle: 'Precision gold-shimmer eye sculpting & waterproof kohl by MD Fatimah',
+    image: '/images/real/user-bride-4.jpg',
+  },
+  {
+    id: 'slide-4',
+    title: 'Poola Jada & Fresh Floral Hairdo',
+    subtitle: 'Traditional South Indian jasmine-rose gajra & gold billalu braid',
+    image: '/images/real/user-bride-7.webp',
+  },
+  {
+    id: 'slide-5',
+    title: 'Timeless Monochrome Bridal Portrait',
+    subtitle: 'Classic nath, maang tikka, ornate mehndi & veil framing',
+    image: '/images/real/user-bride-3.webp',
+  },
+  {
+    id: 'slide-6',
     title: 'Temple Gold & Silk Bridal Signature',
     subtitle: 'Crimson Kanjivaram silk, jasmine gajra bun, kasu mala & berry lips',
     image: '/images/real/bride-south-gold.jpg',
   },
   {
-    id: 'slide-2',
+    id: 'slide-7',
     title: 'Punjabi Crimson Velvet & Emerald Nath',
     subtitle: 'Dewy bronze glow, kundan maang tikka & heirloom emerald polki set',
     image: '/images/real/bride-punjabi-red.jpg',
   },
   {
-    id: 'slide-3',
+    id: 'slide-8',
     title: 'Ivory Pastel Kundan Matha Patti Look',
     subtitle: 'Layered kundan choker, plum shimmer eyes & signature bridal nath',
     image: '/images/real/pexels-bride-kundan.jpg',
-  },
-  {
-    id: 'slide-4',
-    title: 'Couture Red Zardozi Editorial Bride',
-    subtitle: 'Sculpted cheekbone highlight, bold crimson lip & statement polki choker',
-    image: '/images/real/bride-wedding-model.jpg',
-  },
-  {
-    id: 'slide-5',
-    title: 'Mehak Signature Soft-Glam Bride',
-    subtitle: 'Rose-gold eye shimmer, glass-skin radiance & floral studio framing',
-    image: '/images/mehak-hero-editorial.jpg',
   },
 ];
 
@@ -173,7 +191,7 @@ interface ParlourContextValue {
 
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'mehak_parlour_v8';
+const STORAGE_KEY = 'mehak_parlour_v9';
 
 function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
   if (totalSpent >= 10000) return 'Diamond';
