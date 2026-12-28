@@ -1,0 +1,1116 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  Appointment,
+  CustomerWallet,
+  HomeVisitStatus,
+  OfferConfig,
+  PageId,
+  ReviewItem,
+  ServiceItem,
+  StaffMember,
+  WalletPack,
+} from '../types';
+import {
+  INITIAL_APPOINTMENTS,
+  INITIAL_OFFERS,
+  INITIAL_REVIEWS,
+  INITIAL_SERVICES,
+  INITIAL_WALLETS,
+  PARLOUR_INFO,
+  STAFF_MEMBERS,
+} from '../data/parlourData';
+
+export interface NotificationLog {
+  id: string;
+  timestamp: string;
+  channel: 'WhatsApp' | 'Owner Alert' | 'Staff Alert' | 'Wallet Update';
+  recipient: string;
+  message: string;
+}
+
+export interface BridalSlide {
+  id: string;
+  title: string;
+  subtitle: string;
+  image: string;
+}
+
+export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
+  {
+    id: 'slide-1',
+    title: 'Temple Gold & Silk Bridal Signature',
+    subtitle: 'Crimson Kanjivaram silk, jasmine gajra bun, kasu mala & berry lips',
+    image: '/images/real/bride-south-gold.jpg',
+  },
+  {
+    id: 'slide-2',
+    title: 'Punjabi Crimson Velvet & Emerald Nath',
+    subtitle: 'Dewy bronze glow, kundan maang tikka & heirloom emerald polki set',
+    image: '/images/real/bride-punjabi-red.jpg',
+  },
+  {
+    id: 'slide-3',
+    title: 'Ivory Pastel Kundan Matha Patti Look',
+    subtitle: 'Layered kundan choker, plum shimmer eyes & signature bridal nath',
+    image: '/images/real/pexels-bride-kundan.jpg',
+  },
+  {
+    id: 'slide-4',
+    title: 'Royal Crimson HD Bridal & Mehndi',
+    subtitle: 'Glittery plum-rose eyeshadow, golden tikka & deep-stain bridal henna',
+    image: '/images/real/pexels-bride-3.jpg',
+  },
+  {
+    id: 'slide-5',
+    title: 'Heritage Maroon Lehenga & Kaleere',
+    subtitle: 'Full zardozi bridal lehenga, crimson chooda & cascading gold kaleere',
+    image: '/images/real/bride-ornate-closeup.jpg',
+  },
+  {
+    id: 'slide-6',
+    title: 'Blush Pink Mirror-Work Reception Glam',
+    subtitle: 'Soft-glam satin skin, ruby-diamond set & rosy reception glow',
+    image: '/images/real/bride-pink-lehenga.jpg',
+  },
+  {
+    id: 'slide-7',
+    title: 'Couture Red Zardozi Editorial Bride',
+    subtitle: 'Sculpted cheekbone highlight, bold crimson lip & statement polki choker',
+    image: '/images/real/bride-wedding-model.jpg',
+  },
+  {
+    id: 'slide-8',
+    title: 'Mehak Signature Soft-Glam Bride',
+    subtitle: 'Rose-gold eye shimmer, glass-skin radiance & floral studio framing',
+    image: '/images/mehak-hero-editorial.jpg',
+  },
+];
+
+interface ParlourContextValue {
+  currentPage: PageId;
+  navigate: (page: PageId) => void;
+
+  // Customer Phone Login & Owner Phone Auth
+  loggedInCustomerPhone: string | null;
+  loggedInCustomerWallet: CustomerWallet | null;
+  isOwnerLoggedIn: boolean;
+  customerAuthModalOpen: boolean;
+  authPromptReason: 'general' | 'booking';
+  openCustomerAuthModal: (reason?: 'general' | 'booking') => void;
+  closeCustomerAuthModal: () => void;
+  loginCustomerWithPhone: (phone: string, name?: string) => CustomerWallet | null;
+  loginOwnerWithPhone: (phone: string) => boolean;
+  logoutCustomer: () => void;
+  logoutOwner: () => void;
+
+  // Login-first Booking Gate
+  requestBooking: (mode?: 'At Parlour' | 'At Home') => void;
+
+  // Rotating Bridal Slides
+  bridalSlides: BridalSlide[];
+  addBridalSlide: (slide: Omit<BridalSlide, 'id'>) => void;
+  removeBridalSlide: (id: string) => void;
+
+  // Services, Staff & Offers
+  services: ServiceItem[];
+  updateServicePrice: (serviceId: string, newPrice: number) => void;
+  staffMembers: StaffMember[];
+  toggleStaffLeave: (staffId: string) => void;
+  offers: OfferConfig;
+  updateOffers: (next: OfferConfig) => void;
+
+  // Booking cart & mode
+  bookingMode: 'At Parlour' | 'At Home';
+  setBookingMode: (mode: 'At Parlour' | 'At Home') => void;
+  bookingServices: ServiceItem[];
+  toggleBookingService: (service: ServiceItem) => void;
+  bookSingleService: (service: ServiceItem, mode?: 'At Parlour' | 'At Home') => void;
+  clearBookingServices: () => void;
+  preferredStaff: string;
+  setPreferredStaff: (name: string) => void;
+  appointments: Appointment[];
+  createAppointment: (
+    apt: Omit<Appointment, 'id' | 'status' | 'createdAt'>,
+    forceStatus?: Appointment['status']
+  ) => Appointment;
+  updateAppointmentStatus: (id: string, status: Appointment['status']) => void;
+  updateHomeVisitStatus: (id: string, homeStatus: HomeVisitStatus) => void;
+
+  // Wallet System
+  wallets: CustomerWallet[];
+  purchaseWalletPack: (params: {
+    customerName: string;
+    phone: string;
+    email?: string;
+    pack: WalletPack;
+    paymentMode: string;
+    soldByStaff?: string;
+    familyMembers?: string[];
+    birthdayMonth?: string;
+  }) => CustomerWallet;
+  deductWalletByStaff: (params: {
+    walletId: string;
+    amount: number;
+    serviceNote: string;
+    staffName: string;
+    isBridalOrDiscounted?: boolean;
+    addStamp?: boolean;
+  }) => { ok: boolean; message: string; wallet?: CustomerWallet; maxAllowed?: number };
+  adjustWalletByOwner: (params: {
+    walletId: string;
+    delta: number;
+    reason: string;
+  }) => { ok: boolean; message: string };
+  addFamilyMemberToWallet: (walletId: string, memberName: string) => void;
+  applyReferralBonus: (walletId: string, friendName: string) => void;
+  revealScratchCard: (walletId: string, prize: string) => void;
+  toggleWhatsappOptIn: (walletId: string) => void;
+  exportCustomersCsv: () => void;
+
+  // Reviews
+  reviews: ReviewItem[];
+  submitReview: (params: {
+    customerName: string;
+    rating: number;
+    serviceTag: string;
+    comment: string;
+  }) => void;
+
+  // Notifications
+  notifications: NotificationLog[];
+  logNotification: (
+    channel: NotificationLog['channel'],
+    recipient: string,
+    message: string
+  ) => void;
+
+  // Toast
+  toast: string | null;
+  showToast: (msg: string) => void;
+}
+
+const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
+
+const STORAGE_KEY = 'mehak_parlour_v7';
+
+function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
+  if (totalSpent >= 10000) return 'Diamond';
+  if (totalSpent >= 5000) return 'Gold';
+  return 'Silver';
+}
+
+function addMonthsIso(months: number): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() + months);
+  return d.toISOString().slice(0, 10);
+}
+
+function nowTimeStr(): string {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
+function getInitialPageFromHash(): PageId {
+  const hash = window.location.hash.replace('#/', '').replace('#', '');
+  if (hash === 'owner' || hash === 'admin') return 'admin';
+  if (hash === 'staff') return 'staff';
+  return 'home';
+}
+
+export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [currentPage, setCurrentPage] = useState<PageId>(getInitialPageFromHash);
+  const [loggedInCustomerPhone, setLoggedInCustomerPhone] = useState<string | null>(null);
+  const [isOwnerLoggedIn, setIsOwnerLoggedIn] = useState(false);
+  const [customerAuthModalOpen, setCustomerAuthModalOpen] = useState(false);
+  const [authPromptReason, setAuthPromptReason] = useState<'general' | 'booking'>('general');
+  const [pendingBookingAfterLogin, setPendingBookingAfterLogin] = useState(false);
+
+  const [services, setServices] = useState<ServiceItem[]>(INITIAL_SERVICES);
+  const [bridalSlides, setBridalSlides] = useState<BridalSlide[]>(INITIAL_BRIDAL_SLIDES);
+  const [staffMembers, setStaffMembers] = useState<StaffMember[]>(STAFF_MEMBERS);
+  const [offers, setOffers] = useState<OfferConfig>(INITIAL_OFFERS);
+  const [bookingMode, setBookingMode] = useState<'At Parlour' | 'At Home'>('At Parlour');
+  const [bookingServices, setBookingServices] = useState<ServiceItem[]>([]);
+  const [preferredStaff, setPreferredStaff] = useState<string>('Any Available Stylist');
+  const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
+  const [wallets, setWallets] = useState<CustomerWallet[]>(INITIAL_WALLETS);
+  const [reviews, setReviews] = useState<ReviewItem[]>(INITIAL_REVIEWS);
+  const [notifications, setNotifications] = useState<NotificationLog[]>([
+    {
+      id: 'notif-1',
+      timestamp: 'Today, 10:15 AM',
+      channel: 'WhatsApp',
+      recipient: 'Neha Kapoor (9820112244)',
+      message: 'Appointment APT-841 confirmed for Signature Glow Facial + Eyebrow Threading.',
+    },
+    {
+      id: 'notif-2',
+      timestamp: 'Today, 11:00 AM',
+      channel: 'Staff Alert',
+      recipient: 'Pooja Verma (Home Visit)',
+      message: 'Home Visit APT-842 in Indiranagar (3-5 km) assigned. Kit checklist verified.',
+    },
+    {
+      id: 'notif-3',
+      timestamp: 'Today, 11:05 AM',
+      channel: 'Owner Alert',
+      recipient: 'MD Fatimah (Owner)',
+      message: 'Riya Deshmukh paid ₹5,000 UPI advance for Royal HD Bridal Makeup Package.',
+    },
+  ]);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.services) setServices(parsed.services);
+        if (parsed.bridalSlides?.length) setBridalSlides(parsed.bridalSlides);
+        if (parsed.staffMembers) setStaffMembers(parsed.staffMembers);
+        if (parsed.offers) setOffers(parsed.offers);
+        if (parsed.appointments) setAppointments(parsed.appointments);
+        if (parsed.wallets?.length) setWallets(parsed.wallets);
+        if (parsed.reviews) setReviews(parsed.reviews);
+        if (parsed.notifications) setNotifications(parsed.notifications);
+        if (parsed.loggedInCustomerPhone) {
+          setLoggedInCustomerPhone(parsed.loggedInCustomerPhone);
+        }
+        if (parsed.isOwnerLoggedIn) {
+          setIsOwnerLoggedIn(true);
+        }
+      }
+    } catch {
+      // Ignore malformed storage
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = getInitialPageFromHash();
+      if (next === 'admin' || next === 'staff') {
+        setCurrentPage(next);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          services,
+          bridalSlides,
+          staffMembers,
+          offers,
+          appointments,
+          wallets,
+          reviews,
+          notifications,
+          loggedInCustomerPhone,
+          isOwnerLoggedIn,
+        })
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  }, [
+    services,
+    bridalSlides,
+    staffMembers,
+    offers,
+    appointments,
+    wallets,
+    reviews,
+    notifications,
+    loggedInCustomerPhone,
+    isOwnerLoggedIn,
+  ]);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3800);
+  };
+
+  const navigate = (page: PageId) => {
+    setCurrentPage(page);
+    if (page === 'admin') {
+      window.location.hash = '#/owner';
+    } else if (page === 'staff') {
+      window.location.hash = '#/staff';
+    } else if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    window.scrollTo(0, 0);
+  };
+
+  const openCustomerAuthModal = (reason: 'general' | 'booking' = 'general') => {
+    setAuthPromptReason(reason);
+    setCustomerAuthModalOpen(true);
+  };
+
+  const closeCustomerAuthModal = () => {
+    setCustomerAuthModalOpen(false);
+    setPendingBookingAfterLogin(false);
+  };
+
+  // Login-first Booking Gate
+  const requestBooking = (mode?: 'At Parlour' | 'At Home') => {
+    if (mode) setBookingMode(mode);
+    if (!loggedInCustomerPhone && !isOwnerLoggedIn) {
+      setPendingBookingAfterLogin(true);
+      openCustomerAuthModal('booking');
+      return;
+    }
+    navigate('book');
+  };
+
+  const loggedInCustomerWallet = loggedInCustomerPhone
+    ? wallets.find((w) => w.phone === loggedInCustomerPhone) || null
+    : null;
+
+  const loginOwnerWithPhone = (rawPhone: string): boolean => {
+    const cleanPhone = normalizePhone(rawPhone);
+    if (cleanPhone === PARLOUR_INFO.ownerPhone) {
+      setIsOwnerLoggedIn(true);
+      setCustomerAuthModalOpen(false);
+      setPendingBookingAfterLogin(false);
+      navigate('admin');
+      showToast(`Welcome, Owner ${PARLOUR_INFO.ownerName} (${cleanPhone})!`);
+      return true;
+    }
+    return false;
+  };
+
+  const loginCustomerWithPhone = (
+    rawPhone: string,
+    name?: string
+  ): CustomerWallet | null => {
+    const cleanPhone = normalizePhone(rawPhone);
+
+    // If the default Owner phone number logs in, grant Owner portal access!
+    if (cleanPhone === PARLOUR_INFO.ownerPhone) {
+      loginOwnerWithPhone(cleanPhone);
+      return null;
+    }
+
+    const existing = wallets.find((w) => w.phone === cleanPhone);
+    let activeProfile: CustomerWallet;
+
+    if (existing) {
+      setLoggedInCustomerPhone(cleanPhone);
+      activeProfile = existing;
+      showToast(`Welcome back, ${existing.customerName}!`);
+    } else {
+      const displayName = name?.trim() || 'Guest Customer';
+      const prefix = displayName.split(' ')[0].toUpperCase().slice(0, 6) || 'MEHAK';
+      const created: CustomerWallet = {
+        id: `MBP-WLT-${Math.floor(3000 + Math.random() * 6900)}`,
+        customerName: displayName,
+        phone: cleanPhone,
+        balance: 0,
+        totalSpent: 0,
+        stamps: 0,
+        points: 0,
+        vipTier: 'Silver',
+        expiryDate: addMonthsIso(6),
+        daysToExpiry: 180,
+        familyMembers: [displayName],
+        birthdayMonth: 'December',
+        referralCode: `${prefix}200`,
+        skinType: 'Normal · New Customer',
+        hairType: 'Natural',
+        allergies: 'None reported',
+        favouriteStaff: 'Any Available Stylist',
+        lastVisitDate: new Date().toISOString().slice(0, 10),
+        inactiveDays: 0,
+        nextDueService: 'First Glow Facial',
+        nextDueDate: addMonthsIso(1),
+        whatsappOptIn: true,
+        transactions: [],
+      };
+      setWallets((prev) => [created, ...prev]);
+      setLoggedInCustomerPhone(cleanPhone);
+      activeProfile = created;
+      showToast(`Logged in with +91 ${cleanPhone}!`);
+    }
+
+    setCustomerAuthModalOpen(false);
+    if (pendingBookingAfterLogin) {
+      setPendingBookingAfterLogin(false);
+      navigate('book');
+    }
+    return activeProfile;
+  };
+
+  const logoutCustomer = () => {
+    setLoggedInCustomerPhone(null);
+    setBookingServices([]);
+    if (currentPage === 'account') {
+      navigate('home');
+    }
+    showToast('Logged out.');
+  };
+
+  const logoutOwner = () => {
+    setIsOwnerLoggedIn(false);
+    navigate('home');
+    showToast('Owner logged out.');
+  };
+
+  const logNotification = (
+    channel: NotificationLog['channel'],
+    recipient: string,
+    message: string
+  ) => {
+    const entry: NotificationLog = {
+      id: `notif-${Date.now()}`,
+      timestamp: nowTimeStr(),
+      channel,
+      recipient,
+      message,
+    };
+    setNotifications((prev) => [entry, ...prev].slice(0, 40));
+  };
+
+  const addBridalSlide = (slide: Omit<BridalSlide, 'id'>) => {
+    const next: BridalSlide = {
+      ...slide,
+      id: `slide-${Date.now()}`,
+    };
+    setBridalSlides((prev) => [next, ...prev]);
+    showToast('Added new bridal photo to rotating showcase!');
+  };
+
+  const removeBridalSlide = (id: string) => {
+    setBridalSlides((prev) => (prev.length > 1 ? prev.filter((s) => s.id !== id) : prev));
+    showToast('Removed slide from bridal showcase.');
+  };
+
+  const updateServicePrice = (serviceId: string, newPrice: number) => {
+    setServices((prev) =>
+      prev.map((s) => (s.id === serviceId ? { ...s, price: Math.max(0, newPrice) } : s))
+    );
+    showToast('Service price updated live across Parlour & Home menus.');
+  };
+
+  const toggleStaffLeave = (staffId: string) => {
+    setStaffMembers((prev) =>
+      prev.map((st) => (st.id === staffId ? { ...st, onLeave: !st.onLeave } : st))
+    );
+    showToast('Staff availability updated—booking slots adjusted automatically.');
+  };
+
+  const updateOffers = (next: OfferConfig) => {
+    setOffers(next);
+    showToast('Offers & promotions updated live.');
+  };
+
+  const toggleBookingService = (service: ServiceItem) => {
+    setBookingServices((prev) => {
+      const exists = prev.some((s) => s.id === service.id);
+      return exists ? prev.filter((s) => s.id !== service.id) : [...prev, service];
+    });
+  };
+
+  const bookSingleService = (
+    service: ServiceItem,
+    mode?: 'At Parlour' | 'At Home'
+  ) => {
+    const targetMode =
+      mode || (service.availability === 'At Parlour' ? 'At Parlour' : bookingMode);
+    setBookingServices((prev) =>
+      prev.some((s) => s.id === service.id) ? prev : [...prev, service]
+    );
+    requestBooking(targetMode);
+  };
+
+  const clearBookingServices = () => setBookingServices([]);
+
+  const createAppointment = (
+    apt: Omit<Appointment, 'id' | 'status' | 'createdAt'>,
+    forceStatus?: Appointment['status']
+  ): Appointment => {
+    const status: Appointment['status'] = forceStatus || 'Confirmed';
+    const cleanPhone = normalizePhone(apt.phone);
+    const created: Appointment = {
+      ...apt,
+      phone: cleanPhone || apt.phone,
+      id: `APT-${Math.floor(850 + Math.random() * 900)}`,
+      status,
+      homeStatus: apt.bookingType === 'At Home' ? 'Scheduled' : undefined,
+      createdAt: new Date().toLocaleString(),
+    };
+    setAppointments((prev) => [created, ...prev]);
+    setBookingServices([]);
+
+    if (!loggedInCustomerPhone && cleanPhone.length === 10 && cleanPhone !== PARLOUR_INFO.ownerPhone) {
+      const existing = wallets.find((w) => w.phone === cleanPhone);
+      if (existing) {
+        setLoggedInCustomerPhone(cleanPhone);
+      } else {
+        loginCustomerWithPhone(cleanPhone, apt.customerName);
+      }
+    }
+
+    const activeW = wallets.find((w) => w.phone === cleanPhone) || loggedInCustomerWallet;
+    if (
+      status === 'Confirmed' &&
+      (apt.paymentMethod === 'Wallet Balance' ||
+        apt.paymentMethod === 'Split Wallet + UPI') &&
+      activeW
+    ) {
+      const hasBridal = apt.services.some((s) => s.isBridalOrDiscounted);
+      const maxWalletCap = hasBridal ? Math.floor(apt.totalAmount * 0.5) : apt.totalAmount;
+      const toDeduct = Math.min(activeW.balance, maxWalletCap);
+      if (toDeduct > 0) {
+        deductWalletByStaff({
+          walletId: activeW.id,
+          amount: toDeduct,
+          serviceNote: `${apt.bookingType}: ${apt.services.map((s) => s.name).join(', ')}`,
+          staffName: 'Online Booking',
+          isBridalOrDiscounted: false,
+          addStamp: true,
+        });
+      }
+    }
+
+    const serviceNames = apt.services.map((s) => s.name).join(', ');
+    logNotification(
+      'WhatsApp',
+      `${apt.customerName} (${cleanPhone})`,
+      status === 'Waitlist'
+        ? `Added to Waitlist (${created.id}) for ${apt.date} ${apt.timeSlot}.`
+        : `${apt.bookingType} Booking ${created.id} confirmed for ${serviceNames} on ${apt.date} at ${apt.timeSlot}.`
+    );
+    logNotification(
+      'Staff Alert',
+      apt.staffName,
+      `New ${apt.bookingType} slot ${created.id} assigned on ${apt.date} at ${apt.timeSlot}.`
+    );
+    logNotification(
+      'Owner Alert',
+      'MD Fatimah (Owner)',
+      `New ${apt.bookingType} booking ${created.id} by ${apt.customerName} (₹${apt.totalAmount.toLocaleString('en-IN')}).`
+    );
+
+    return created;
+  };
+
+  const updateAppointmentStatus = (id: string, status: Appointment['status']) => {
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, status } : a))
+    );
+    showToast(`Appointment ${id} updated to ${status}.`);
+  };
+
+  const updateHomeVisitStatus = (id: string, homeStatus: HomeVisitStatus) => {
+    setAppointments((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              homeStatus,
+              status: homeStatus === 'Completed' ? 'Completed' : a.status,
+            }
+          : a
+      )
+    );
+    const target = appointments.find((a) => a.id === id);
+    if (target) {
+      logNotification(
+        'WhatsApp',
+        `${target.customerName} (${target.phone})`,
+        `Home Service Update (${target.id}): Staff ${target.staffName} status is now "${homeStatus}".`
+      );
+    }
+    showToast(`Home visit ${id} marked as "${homeStatus}".`);
+  };
+
+  const purchaseWalletPack = ({
+    customerName,
+    phone,
+    email,
+    pack,
+    paymentMode,
+    soldByStaff,
+    familyMembers,
+    birthdayMonth,
+  }: {
+    customerName: string;
+    phone: string;
+    email?: string;
+    pack: WalletPack;
+    paymentMode: string;
+    soldByStaff?: string;
+    familyMembers?: string[];
+    birthdayMonth?: string;
+  }): CustomerWallet => {
+    const cleanPhone = normalizePhone(phone) || phone;
+    const existing = wallets.find((w) => w.phone === cleanPhone);
+
+    if (soldByStaff) {
+      setStaffMembers((prev) =>
+        prev.map((st) =>
+          st.name === soldByStaff
+            ? { ...st, walletCardsSold: st.walletCardsSold + 1 }
+            : st
+        )
+      );
+    }
+
+    if (existing) {
+      const updated: CustomerWallet = {
+        ...existing,
+        customerName: customerName || existing.customerName,
+        balance: existing.balance + pack.creditAmount,
+        expiryDate: addMonthsIso(pack.expiryMonths),
+        daysToExpiry: pack.expiryMonths * 30,
+        points: existing.points + Math.round(pack.payAmount / 20),
+        vipTier: computeVipTier(existing.totalSpent + pack.payAmount),
+        transactions: [
+          {
+            id: `tx-${Date.now()}`,
+            date: new Date().toISOString().slice(0, 10),
+            time: nowTimeStr(),
+            type: 'purchase',
+            description: `${pack.name} (Paid ₹${pack.payAmount.toLocaleString('en-IN')} → ₹${pack.creditAmount.toLocaleString('en-IN')} Credit)`,
+            amount: pack.creditAmount,
+            performedBy: soldByStaff ? `${paymentMode} · Sold by ${soldByStaff}` : paymentMode,
+          },
+          ...existing.transactions,
+        ],
+      };
+      setWallets((prev) => prev.map((w) => (w.id === existing.id ? updated : w)));
+      setLoggedInCustomerPhone(cleanPhone);
+      logNotification(
+        'WhatsApp',
+        `${updated.customerName} (${updated.phone})`,
+        `Wallet topped up! Added ₹${pack.creditAmount.toLocaleString('en-IN')}. New balance: ₹${updated.balance.toLocaleString('en-IN')}.`
+      );
+      return updated;
+    }
+
+    const firstName = customerName.trim().split(' ')[0].toUpperCase().slice(0, 6) || 'MEHAK';
+    const newWallet: CustomerWallet = {
+      id: `MBP-WLT-${Math.floor(2100 + Math.random() * 7800)}`,
+      customerName: customerName.trim(),
+      phone: cleanPhone,
+      email,
+      balance: pack.creditAmount,
+      totalSpent: pack.payAmount,
+      stamps: 1,
+      points: Math.round(pack.payAmount / 20),
+      vipTier: computeVipTier(pack.payAmount),
+      expiryDate: addMonthsIso(pack.expiryMonths),
+      daysToExpiry: pack.expiryMonths * 30,
+      familyMembers:
+        familyMembers && familyMembers.length > 0
+          ? familyMembers
+          : [customerName.trim()],
+      birthdayMonth: birthdayMonth || 'December',
+      referralCode: `${firstName}200`,
+      skinType: 'Normal · Consultation pending',
+      hairType: 'Natural',
+      allergies: 'None reported',
+      favouriteStaff: soldByStaff || 'MD Fatimah',
+      lastVisitDate: new Date().toISOString().slice(0, 10),
+      inactiveDays: 0,
+      nextDueService: 'Signature Glow Facial',
+      nextDueDate: addMonthsIso(1),
+      whatsappOptIn: true,
+      scratchRewardAvailable: '₹100 Off Next Hair Spa (Scratch Card)',
+      transactions: [
+        {
+          id: `tx-${Date.now()}`,
+          date: new Date().toISOString().slice(0, 10),
+          time: nowTimeStr(),
+          type: 'purchase',
+          description: `${pack.name} (Paid ₹${pack.payAmount.toLocaleString('en-IN')} → ₹${pack.creditAmount.toLocaleString('en-IN')} Credit)`,
+          amount: pack.creditAmount,
+          performedBy: soldByStaff ? `${paymentMode} · Sold by ${soldByStaff}` : paymentMode,
+        },
+      ],
+    };
+
+    setWallets((prev) => [newWallet, ...prev]);
+    setLoggedInCustomerPhone(cleanPhone);
+    logNotification(
+      'WhatsApp',
+      `${newWallet.customerName} (${newWallet.phone})`,
+      `Your Mehak Beauty Parlour Wallet Super Card (${newWallet.id}) is live with ₹${newWallet.balance.toLocaleString('en-IN')} credit!`
+    );
+    logNotification(
+      'Owner Alert',
+      'MD Fatimah (Owner)',
+      `New Wallet Card sold to ${newWallet.customerName}: Paid ₹${pack.payAmount.toLocaleString('en-IN')} (${paymentMode}).`
+    );
+    return newWallet;
+  };
+
+  const deductWalletByStaff = ({
+    walletId,
+    amount,
+    serviceNote,
+    staffName,
+    isBridalOrDiscounted = false,
+    addStamp = true,
+  }: {
+    walletId: string;
+    amount: number;
+    serviceNote: string;
+    staffName: string;
+    isBridalOrDiscounted?: boolean;
+    addStamp?: boolean;
+  }): { ok: boolean; message: string; wallet?: CustomerWallet; maxAllowed?: number } => {
+    if (amount <= 0 || Number.isNaN(amount)) {
+      return { ok: false, message: 'Enter a valid positive bill amount.' };
+    }
+    const target = wallets.find((w) => w.id === walletId);
+    if (!target) {
+      return { ok: false, message: 'Wallet ID not found.' };
+    }
+
+    const deductAmount = isBridalOrDiscounted ? Math.floor(amount * 0.5) : amount;
+    const remainingCashUpi = isBridalOrDiscounted ? amount - deductAmount : 0;
+
+    if (target.balance < deductAmount) {
+      return {
+        ok: false,
+        message: `Insufficient wallet balance (Available: ₹${target.balance.toLocaleString('en-IN')}, Needed: ₹${deductAmount.toLocaleString('en-IN')}).`,
+      };
+    }
+
+    const nextStamps = addStamp ? (target.stamps >= 10 ? 1 : target.stamps + 1) : target.stamps;
+    const earnedPoints = Math.max(5, Math.round(amount / 25));
+    const nextSpent = target.totalSpent + amount;
+
+    const updated: CustomerWallet = {
+      ...target,
+      balance: target.balance - deductAmount,
+      totalSpent: nextSpent,
+      stamps: nextStamps,
+      points: target.points + earnedPoints,
+      vipTier: computeVipTier(nextSpent),
+      lastVisitDate: new Date().toISOString().slice(0, 10),
+      inactiveDays: 0,
+      scratchRewardAvailable: 'Scratch & Win Unlocked for Next Visit!',
+      transactions: [
+        {
+          id: `tx-${Date.now()}`,
+          date: new Date().toISOString().slice(0, 10),
+          time: nowTimeStr(),
+          type: 'deduct',
+          description: isBridalOrDiscounted
+            ? `${serviceNote} (50% Wallet Cap: ₹${deductAmount} wallet + ₹${remainingCashUpi} cash/UPI)`
+            : serviceNote || 'Parlour Service Billing',
+          amount: -deductAmount,
+          performedBy: `${staffName}`,
+        },
+        ...target.transactions,
+      ],
+    };
+
+    setWallets((prev) => prev.map((w) => (w.id === walletId ? updated : w)));
+    logNotification(
+      'Wallet Update',
+      `${updated.customerName} (${updated.phone})`,
+      `₹${deductAmount.toLocaleString('en-IN')} deducted (${serviceNote}). New balance: ₹${updated.balance.toLocaleString('en-IN')}.`
+    );
+
+    return {
+      ok: true,
+      message: isBridalOrDiscounted
+        ? `Profit Protection Applied: Deducted ₹${deductAmount.toLocaleString('en-IN')} (50%) from wallet; collect ₹${remainingCashUpi.toLocaleString('en-IN')} via Cash/UPI. New balance: ₹${updated.balance.toLocaleString('en-IN')}.`
+        : `Deducted ₹${deductAmount.toLocaleString('en-IN')}! New balance: ₹${updated.balance.toLocaleString('en-IN')}.`,
+      wallet: updated,
+    };
+  };
+
+  const adjustWalletByOwner = ({
+    walletId,
+    delta,
+    reason,
+  }: {
+    walletId: string;
+    delta: number;
+    reason: string;
+  }): { ok: boolean; message: string } => {
+    const target = wallets.find((w) => w.id === walletId);
+    if (!target) return { ok: false, message: 'Customer wallet not found.' };
+    const nextBalance = Math.max(0, target.balance + delta);
+    const updated: CustomerWallet = {
+      ...target,
+      balance: nextBalance,
+      transactions: [
+        {
+          id: `tx-${Date.now()}`,
+          date: new Date().toISOString().slice(0, 10),
+          time: nowTimeStr(),
+          type: 'owner_adjust',
+          description: reason || 'Owner Authorized Adjustment',
+          amount: delta,
+          performedBy: 'Owner (MD Fatimah)',
+        },
+        ...target.transactions,
+      ],
+    };
+    setWallets((prev) => prev.map((w) => (w.id === walletId ? updated : w)));
+    showToast(`Owner adjusted ${target.customerName}'s wallet to ₹${nextBalance.toLocaleString('en-IN')}.`);
+    return { ok: true, message: 'Updated successfully.' };
+  };
+
+  const addFamilyMemberToWallet = (walletId: string, memberName: string) => {
+    const trimmed = memberName.trim();
+    if (!trimmed) return;
+    setWallets((prev) =>
+      prev.map((w) =>
+        w.id === walletId && !w.familyMembers.includes(trimmed)
+          ? { ...w, familyMembers: [...w.familyMembers, trimmed] }
+          : w
+      )
+    );
+    showToast(`${trimmed} added to shared family wallet!`);
+  };
+
+  const applyReferralBonus = (walletId: string, friendName: string) => {
+    const reward = offers.referralRewardAmount;
+    setWallets((prev) =>
+      prev.map((w) =>
+        w.id === walletId
+          ? {
+              ...w,
+              balance: w.balance + reward,
+              points: w.points + 50,
+              transactions: [
+                {
+                  id: `tx-${Date.now()}`,
+                  date: new Date().toISOString().slice(0, 10),
+                  time: nowTimeStr(),
+                  type: 'referral',
+                  description: `Referral Bonus — Invited ${friendName}`,
+                  amount: reward,
+                  performedBy: 'Referral Program',
+                },
+                ...w.transactions,
+              ],
+            }
+          : w
+      )
+    );
+    showToast(`₹${reward} referral credit added to your wallet!`);
+  };
+
+  const revealScratchCard = (walletId: string, prize: string) => {
+    setWallets((prev) =>
+      prev.map((w) =>
+        w.id === walletId
+          ? {
+              ...w,
+              scratchRewardAvailable: prize,
+              transactions: [
+                {
+                  id: `tx-${Date.now()}`,
+                  date: new Date().toISOString().slice(0, 10),
+                  time: nowTimeStr(),
+                  type: 'scratch',
+                  description: `Scratch Card Unlocked (Next Visit): ${prize}`,
+                  amount: 0,
+                  performedBy: 'Loyalty Engine',
+                },
+                ...w.transactions,
+              ],
+            }
+          : w
+      )
+    );
+    showToast(`Scratch Card revealed: "${prize}" — usable on your next visit!`);
+  };
+
+  const toggleWhatsappOptIn = (walletId: string) => {
+    setWallets((prev) =>
+      prev.map((w) =>
+        w.id === walletId ? { ...w, whatsappOptIn: !w.whatsappOptIn } : w
+      )
+    );
+    showToast('WhatsApp offer permission updated.');
+  };
+
+  const exportCustomersCsv = () => {
+    const headers = [
+      'WalletID',
+      'CustomerName',
+      'Phone',
+      'Balance',
+      'VIPTier',
+      'Stamps',
+      'Points',
+      'TotalSpent',
+      'SkinType',
+      'HairType',
+      'Allergies',
+      'FavouriteStaff',
+      'LastVisit',
+      'InactiveDays',
+      'WhatsAppOptIn',
+    ];
+    const rows = wallets.map((w) =>
+      [
+        w.id,
+        `"${w.customerName}"`,
+        w.phone,
+        w.balance,
+        w.vipTier,
+        w.stamps,
+        w.points,
+        w.totalSpent,
+        `"${w.skinType}"`,
+        `"${w.hairType}"`,
+        `"${w.allergies}"`,
+        `"${w.favouriteStaff}"`,
+        w.lastVisitDate,
+        w.inactiveDays,
+        w.whatsappOptIn,
+      ].join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mehak-parlour-customers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Customer database CSV exported!');
+  };
+
+  const submitReview = ({
+    customerName,
+    rating,
+    serviceTag,
+    comment,
+  }: {
+    customerName: string;
+    rating: number;
+    serviceTag: string;
+    comment: string;
+  }) => {
+    const newRev: ReviewItem = {
+      id: `rev-${Date.now()}`,
+      customerName: customerName.trim(),
+      rating,
+      serviceTag,
+      date: 'Just now',
+      comment: comment.trim(),
+      source: 'Website',
+      verified: true,
+    };
+    setReviews((prev) => [newRev, ...prev]);
+
+    if (loggedInCustomerWallet) {
+      const reward = offers.reviewRewardAmount;
+      setWallets((prev) =>
+        prev.map((w) =>
+          w.id === loggedInCustomerWallet.id
+            ? {
+                ...w,
+                balance: w.balance + reward,
+                transactions: [
+                  {
+                    id: `tx-${Date.now()}`,
+                    date: new Date().toISOString().slice(0, 10),
+                    time: nowTimeStr(),
+                    type: 'reward',
+                    description: `Google/Website Review Reward (+₹${reward})`,
+                    amount: reward,
+                    performedBy: 'Auto Reward',
+                  },
+                  ...w.transactions,
+                ],
+              }
+            : w
+        )
+      );
+      showToast(
+        `Thank you! ₹${reward} credit added to your Wallet (${loggedInCustomerWallet.phone}).`
+      );
+    } else {
+      showToast('Thank you for your review! Login with your phone number to claim ₹50 wallet credit.');
+    }
+  };
+
+  return (
+    <ParlourContext.Provider
+      value={{
+        currentPage,
+        navigate,
+        loggedInCustomerPhone,
+        loggedInCustomerWallet,
+        isOwnerLoggedIn,
+        customerAuthModalOpen,
+        authPromptReason,
+        openCustomerAuthModal,
+        closeCustomerAuthModal,
+        loginCustomerWithPhone,
+        loginOwnerWithPhone,
+        logoutCustomer,
+        logoutOwner,
+        requestBooking,
+        bridalSlides,
+        addBridalSlide,
+        removeBridalSlide,
+        services,
+        updateServicePrice,
+        staffMembers,
+        toggleStaffLeave,
+        offers,
+        updateOffers,
+        bookingMode,
+        setBookingMode,
+        bookingServices,
+        toggleBookingService,
+        bookSingleService,
+        clearBookingServices,
+        preferredStaff,
+        setPreferredStaff,
+        appointments,
+        createAppointment,
+        updateAppointmentStatus,
+        updateHomeVisitStatus,
+        wallets,
+        purchaseWalletPack,
+        deductWalletByStaff,
+        adjustWalletByOwner,
+        addFamilyMemberToWallet,
+        applyReferralBonus,
+        revealScratchCard,
+        toggleWhatsappOptIn,
+        exportCustomersCsv,
+        reviews,
+        submitReview,
+        notifications,
+        logNotification,
+        toast,
+        showToast,
+      }}
+    >
+      {children}
+    </ParlourContext.Provider>
+  );
+};
+
+export function useParlour() {
+  const ctx = useContext(ParlourContext);
+  if (!ctx) throw new Error('useParlour must be used inside ParlourProvider');
+  return ctx;
+}

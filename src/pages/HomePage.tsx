@@ -1,0 +1,627 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  ArrowRight,
+  Calendar,
+  Clock,
+  Home,
+  Instagram,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Sparkles,
+  Star,
+  Wallet,
+} from 'lucide-react';
+import { AiSkinCheckModal } from '../components/AiSkinCheckModal';
+import { BeautyProducts3D } from '../components/BeautyProducts3D';
+import { BeautyQuoteShowcase } from '../components/BeautyQuoteBanner';
+import { RotatingBridalShowcase } from '../components/RotatingBridalShowcase';
+import { useParlour } from '../context/ParlourContext';
+import { PARLOUR_INFO, SERVICE_CATEGORIES } from '../data/parlourData';
+
+export const HomePage: React.FC = () => {
+  const {
+    navigate,
+    requestBooking,
+    services,
+    offers,
+    reviews,
+    bookSingleService,
+  } = useParlour();
+  const [beforeAfterPos, setBeforeAfterPos] = useState(52);
+  const [aiOpen, setAiOpen] = useState(false);
+
+  const bridalPackages = services.filter((s) => s.category === 'Bridal Packages');
+  const popularServices = services
+    .filter((s) => s.popular && s.category !== 'Bridal Packages')
+    .slice(0, 6);
+
+  // Customer-friendly category summary with starting prices & representative image
+  const categoryCards = SERVICE_CATEGORIES.map((cat) => {
+    const items = services.filter((s) => s.category === cat);
+    const minPrice = items.length ? Math.min(...items.map((i) => i.price)) : 99;
+    const featured = items.find((i) => i.popular) || items[0];
+    const image = featured?.image || '/images/facial-glow.jpg';
+    return { category: cat, count: items.length, minPrice, image };
+  });
+
+  return (
+    <div className="space-y-18 pb-16">
+      {/* 1. SERENE HERO */}
+      <section className="relative overflow-hidden border-b border-[#EFE4DA] bg-gradient-to-b from-[#FDF2F4]/75 to-[#FDF9F4] py-10 sm:py-14">
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 md:grid-cols-12 md:gap-10">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="md:col-span-6"
+          >
+            <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-[#6B5E5A]">
+              <Star className="h-3.5 w-3.5 fill-[#8A5D19] text-[#8A5D19]" />
+              4.9 Rated · “Invest in yourself, You are beautiful”
+            </p>
+
+            <h1 className="mt-3 font-display text-4xl leading-[1.08] font-bold tracking-tight text-[#681026] sm:text-5xl lg:text-6xl">
+              Beauty Begins With{' '}
+              <span className="font-normal text-[#8A5D19] italic">
+                Skill &amp; Confidence
+              </span>
+            </h1>
+
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#6B5E5A] sm:text-base">
+              Book facials, threading, waxing, hair spa, keratin, bridal makeup
+              &amp; mehndi at our parlour or comfortably at home—with clear
+              prices and instant wallet rewards.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => requestBooking('At Parlour')}
+                className="flex items-center gap-2.5 rounded-full bg-[#681026] px-8 py-4 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#4E0B1C] sm:text-base"
+              >
+                <Calendar className="h-5 w-5 text-[#E3B86B]" />
+                Book Now
+              </button>
+
+              <button
+                onClick={() => requestBooking('At Home')}
+                className="flex items-center gap-2 rounded-full border border-[#D8CCC4] bg-white px-6 py-4 text-sm font-semibold text-[#681026] transition hover:border-[#681026]"
+              >
+                <Home className="h-4 w-4 text-[#C29140]" />
+                Book Home Service
+              </button>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6B5E5A]">
+              <a
+                href={`https://wa.me/${PARLOUR_INFO.whatsappNumber}?text=Hi%20Mehak%20Beauty%20Parlour!%20I%20would%20like%20to%20book%20an%20appointment.`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
+                WhatsApp
+              </a>
+              <span className="text-[#DED3CB]">·</span>
+              <a
+                href={`tel:${PARLOUR_INFO.phone.replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#C29140]" />
+                {PARLOUR_INFO.phone}
+              </a>
+              <span className="text-[#DED3CB]">·</span>
+              <button
+                onClick={() => setAiOpen(true)}
+                className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#C29140]" />
+                AI Skin Match
+              </button>
+              <span className="text-[#DED3CB]">·</span>
+              <a
+                href={PARLOUR_INFO.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
+              >
+                <Instagram className="h-3.5 w-3.5 text-[#C29140]" />
+                {PARLOUR_INFO.instagram}
+              </a>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="md:col-span-6"
+          >
+            <RotatingBridalShowcase />
+            {/* 5 Signature Beauty Pillars Strip */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold tracking-wider text-[#681026] uppercase">
+              {[
+                'Skin Care',
+                'Makeup',
+                'Hair Styling',
+                'Bridal Looks',
+                'Personal Grooming',
+              ].map((pillar) => (
+                <span
+                  key={pillar}
+                  className="rounded-full border border-[#EFE4DA] bg-white px-3 py-1"
+                >
+                  {pillar}
+                </span>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 2. MOST POPULAR BOOKING: SIGNATURE BRIDAL PACKAGES */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 shadow-xs sm:p-8">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] text-[#8A5D19] uppercase">
+                <Star className="h-3.5 w-3.5 fill-[#E3B86B] text-[#C29140]" />
+                Most Popular Booking
+              </p>
+              <h2 className="mt-1 font-display text-3xl font-bold text-[#681026] sm:text-4xl">
+                Signature Bridal Packages
+              </h2>
+              <p className="mt-1 max-w-xl text-xs text-[#6B5E5A] sm:text-sm">
+                Curated HD &amp; Airbrush bridal looks by MD Fatimah—available at
+                our parlour, home, or wedding venue.
+              </p>
+            </div>
+            <button
+              onClick={() => navigate('bridal')}
+              className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#EFE4DA] bg-[#FDF9F4] px-4 py-2 text-xs font-semibold text-[#681026] transition hover:border-[#681026] sm:self-auto"
+            >
+              Bridal Countdown &amp; Saving Plan <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {bridalPackages.map((pkg, idx) => (
+              <div
+                key={pkg.id}
+                className={`group flex flex-col justify-between overflow-hidden rounded-2xl border bg-[#FDF9F4]/60 transition hover:shadow-md ${
+                  idx === 1
+                    ? 'border-[#C29140] ring-1 ring-[#C29140]/30'
+                    : 'border-[#EFE4DA] hover:border-[#C29140]'
+                }`}
+              >
+                <div>
+                  <div className="relative h-60 overflow-hidden bg-[#F8F1EA]">
+                    <img
+                      src={pkg.image}
+                      alt={pkg.name}
+                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    />
+                    <span
+                      className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-bold tracking-wide uppercase shadow-xs ${
+                        idx === 1
+                          ? 'bg-[#681026] text-[#E3B86B]'
+                          : 'bg-white/95 text-[#681026]'
+                      }`}
+                    >
+                      {idx === 1 ? '★ Most Booked' : 'Parlour, Home & Venue'}
+                    </span>
+                  </div>
+                  <div className="p-5 pb-0">
+                    <div className="flex items-center justify-between text-[11px] text-[#8D7B74]">
+                      <span className="font-semibold text-[#8A5D19] uppercase">
+                        Bridal Atelier
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" /> {pkg.durationMins} min
+                      </span>
+                    </div>
+                    <h3 className="mt-1.5 font-display text-2xl font-bold leading-snug text-[#681026]">
+                      {pkg.name}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#6B5E5A]">
+                      {pkg.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-[#EFE4DA] bg-white px-5 py-4">
+                  <div>
+                    <p className="text-[10px] font-medium text-[#8D7B74] uppercase">
+                      Package Price
+                    </p>
+                    <p className="text-xl font-bold text-[#681026] tabular-nums">
+                      ₹{pkg.price.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => bookSingleService(pkg)}
+                    className="rounded-full bg-[#681026] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#4E0B1C]"
+                  >
+                    Book Bridal
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. ALL 8 SERVICES WE PROVIDE (Customer-First Overview) */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8A5D19] uppercase">
+              Services We Provide
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-bold text-[#681026] sm:text-4xl">
+              Everything You Need, With Clear Prices
+            </h2>
+          </div>
+          <button
+            onClick={() => navigate('services')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#681026] hover:text-[#C29140]"
+          >
+            View Full Rate Card <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+          {categoryCards.map((c) => (
+            <button
+              key={c.category}
+              onClick={() => navigate('services')}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#EFE4DA] bg-white text-left transition hover:border-[#C29140] hover:shadow-xs"
+            >
+              <div className="h-28 w-full shrink-0 overflow-hidden bg-[#F8F1EA]">
+                <img
+                  src={c.image}
+                  alt={c.category}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-3.5">
+                <p className="font-display text-xl font-bold leading-snug text-[#681026]">
+                  {c.category}
+                </p>
+                <div className="mt-2 flex items-center justify-between text-[11px]">
+                  <span className="text-[#6B5E5A]">{c.count} services</span>
+                  <span className="font-bold text-[#681026]">
+                    From ₹{c.minPrice.toLocaleString('en-IN')} →
+                  </span>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. POPULAR SERVICES (Instant Book) */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8A5D19] uppercase">
+              Most Booked by Guests
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-bold text-[#681026] sm:text-4xl">
+              Popular Services
+            </h2>
+          </div>
+          <button
+            onClick={() => navigate('home-service')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#681026] hover:text-[#C29140]"
+          >
+            Home Service Rules (Min ₹999) <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {popularServices.map((srv) => (
+            <div
+              key={srv.id}
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#EFE4DA] bg-white transition hover:border-[#C29140] hover:shadow-sm"
+            >
+              <div>
+                <div className="relative h-44 overflow-hidden bg-[#F8F1EA]">
+                  <img
+                    src={srv.image}
+                    alt={srv.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#681026] backdrop-blur-xs">
+                    {srv.availability === 'Both'
+                      ? 'Parlour & Home'
+                      : `${srv.availability} Only`}
+                  </span>
+                </div>
+                <div className="p-5 pb-0">
+                  <div className="flex items-center justify-between text-[11px] text-[#8D7B74]">
+                    <span className="font-medium uppercase">{srv.category}</span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" /> {srv.durationMins} min
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-2xl font-bold text-[#681026]">
+                    {srv.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#6B5E5A]">
+                    {srv.description}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center justify-between border-t border-[#F3EDE8] px-5 py-4">
+                <p className="text-lg font-bold text-[#681026] tabular-nums">
+                  ₹{srv.price.toLocaleString('en-IN')}
+                </p>
+                <button
+                  onClick={() => bookSingleService(srv)}
+                  className="rounded-full bg-[#681026] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4E0B1C]"
+                >
+                  Book
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. ROTATING CUSTOMER-ATTRACTION QUOTES */}
+      <BeautyQuoteShowcase />
+
+      {/* 5. SIGNATURE SERVICE PILLARS WITH 3D BEAUTY PRODUCT BACKGROUND POP */}
+      <BeautyProducts3D />
+
+      {/* 5. WALLET SUPER CARD BANNER */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 rounded-3xl bg-[#2E0914] p-7 text-white sm:flex-row sm:items-center sm:p-10">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#E3B86B] uppercase">
+              Apple Wallet &amp; Google Wallet Pass
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
+              {offers.heroBannerOffer}
+            </h2>
+            <p className="mt-2 text-sm text-white/70">
+              Usable at our Parlour or Home Visits. Includes visit stamps (5th
+              visit Free Threading, 10th visit Free Clean-Up) and birthday
+              gifts.
+            </p>
+          </div>
+          <button
+            onClick={() => navigate('wallet')}
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#E3B86B] px-6 py-3.5 text-xs font-bold text-[#681026] transition hover:bg-white sm:self-center"
+          >
+            <Wallet className="h-4 w-4" />
+            Get My Wallet Card
+          </button>
+        </div>
+      </section>
+
+      {/* 6. BRIDAL & SEASONAL OFFERS */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid overflow-hidden rounded-3xl border border-[#EFE4DA] bg-white sm:grid-cols-5">
+            <div className="sm:col-span-2">
+              <img
+                src="/images/mehak-atelier-props.jpg"
+                alt="Mehak Bridal & Studio Artistry"
+                className="h-56 w-full object-cover sm:h-full"
+              />
+            </div>
+            <div className="flex flex-col justify-between p-6 sm:col-span-3">
+              <div>
+                <p className="text-[11px] font-semibold tracking-wider text-[#C29140] uppercase">
+                  30 / 60 / 90-Day Pre-Bridal
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-bold text-[#681026]">
+                  Bridal Countdown &amp; Saving Plan
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#6B5E5A]">
+                  Enter your wedding date to plan every facial, waxing, trial
+                  makeup &amp; mehndi—plus save ₹2,000 × 5 months = ₹11,000
+                  bridal credit.
+                </p>
+              </div>
+              <div className="mt-5 flex gap-2.5">
+                <button
+                  onClick={() => navigate('bridal')}
+                  className="rounded-full bg-[#681026] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#4E0B1C]"
+                >
+                  Plan Bridal Glow
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-3xl border border-[#EFE4DA] bg-[#FDF2F4]/70 p-7">
+            <div>
+              <p className="text-[11px] font-semibold tracking-wider text-[#C29140] uppercase">
+                Memberships &amp; Home Care
+              </p>
+              <h3 className="mt-2 font-display text-3xl font-bold text-[#681026]">
+                {offers.festivalBannerTitle}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-[#6B5E5A]">
+                {offers.festivalBannerSubtitle}
+              </p>
+              <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-2xl border border-[#EFE4DA] bg-white p-3.5">
+                  <p className="font-semibold text-[#681026]">
+                    Mon–Thu Happy Hours
+                  </p>
+                  <p className="mt-0.5 text-[#6B5E5A]">
+                    {offers.happyHourDiscountPercent}% off 12 PM – 4 PM
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-[#EFE4DA] bg-white p-3.5">
+                  <p className="font-semibold text-[#681026]">
+                    Refer &amp; Earn ₹{offers.referralRewardAmount}
+                  </p>
+                  <p className="mt-0.5 text-[#6B5E5A]">
+                    Both you &amp; friend rewarded
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="mt-6">
+              <button
+                onClick={() => navigate('memberships')}
+                className="rounded-full border border-[#D8CCC4] bg-white px-5 py-2.5 text-xs font-semibold text-[#681026] hover:border-[#681026]"
+              >
+                Explore Memberships &amp; Mother Care
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. INTERACTIVE BEFORE & AFTER */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid items-center gap-8 rounded-3xl border border-[#EFE4DA] bg-white p-6 sm:p-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <p className="text-[11px] font-semibold tracking-wider text-[#C29140] uppercase">
+              Client Consent Verified
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-[#681026]">
+              Before &amp; After Glow
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#6B5E5A]">
+              Slide to compare natural prepped skin versus finished soft bridal
+              makeup. Every client transformation is posted with permission.
+            </p>
+            <button
+              onClick={() => navigate('gallery')}
+              className="mt-5 rounded-full bg-[#681026] px-5 py-2.5 text-xs font-semibold text-white"
+            >
+              Open Full Gallery
+            </button>
+          </div>
+
+          <div className="md:col-span-7">
+            <div className="relative h-64 overflow-hidden rounded-2xl border border-[#EFE4DA] sm:h-72 lg:h-80">
+              <img
+                src="/images/bridal-makeup.jpg"
+                alt="After Bridal Finish"
+                className="h-full w-full object-cover object-top"
+              />
+              <img
+                src="/images/bridal-makeup.jpg"
+                alt="Before Natural Bare Skin Prep"
+                className="absolute inset-0 h-full w-full object-cover object-top brightness-[1.06] contrast-[0.92] saturate-[0.45]"
+                style={{
+                  clipPath: `inset(0 ${100 - beforeAfterPos}% 0 0)`,
+                }}
+              />
+              <div
+                className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
+                style={{ left: `${beforeAfterPos}%` }}
+              >
+                <div className="absolute top-1/2 -left-3.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#681026] shadow">
+                  ↔
+                </div>
+              </div>
+              <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white">
+                Natural Skin Prep
+              </span>
+              <span className="absolute top-3 right-3 rounded-full bg-[#681026]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
+                HD Bridal Glow
+              </span>
+            </div>
+            <input
+              type="range"
+              min={10}
+              max={90}
+              value={beforeAfterPos}
+              onChange={(e) => setBeforeAfterPos(Number(e.target.value))}
+              className="mt-3 w-full accent-[#681026]"
+              aria-label="Before and after comparison slider"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 8. REVIEWS */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[11px] font-semibold tracking-wider text-[#8A5D19] uppercase">
+              Google Reviews
+            </p>
+            <h2 className="mt-1 font-display text-3xl font-bold text-[#681026]">
+              Trusted by {PARLOUR_INFO.googleReviewCount}+ Local Guests
+            </h2>
+          </div>
+          <button
+            onClick={() => navigate('reviews')}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#681026] hover:text-[#C29140]"
+          >
+            Leave a Review (+₹{offers.reviewRewardAmount} Credit){' '}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {reviews.slice(0, 4).map((r) => (
+            <div
+              key={r.id}
+              className="flex flex-col justify-between rounded-2xl border border-[#EFE4DA] bg-white p-5"
+            >
+              <div>
+                <div className="flex gap-0.5">
+                  {Array.from({ length: r.rating }).map((_, idx) => (
+                    <Star
+                      key={idx}
+                      className="h-3.5 w-3.5 fill-[#C29140] text-[#C29140]"
+                    />
+                  ))}
+                </div>
+                <p className="mt-3 text-xs leading-relaxed text-[#524944]">
+                  “{r.comment}”
+                </p>
+              </div>
+              <div className="mt-4 border-t border-[#F3EDE8] pt-3">
+                <p className="text-xs font-bold text-[#681026]">{r.customerName}</p>
+                <p className="text-[11px] text-[#8D7B74]">{r.serviceTag}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 9. STUDIO LOCATION */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 rounded-3xl border border-[#EFE4DA] bg-white p-7 sm:flex-row sm:items-center sm:p-10">
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold tracking-wider text-[#C29140] uppercase">
+              Visit Our Studio · Call {PARLOUR_INFO.phone}
+            </p>
+            <h2 className="font-display text-3xl font-bold text-[#681026]">
+              {PARLOUR_INFO.address}
+            </h2>
+            <p className="text-xs text-[#6B5E5A]">
+              {PARLOUR_INFO.timings} · Home Service within 3–10 km
+            </p>
+          </div>
+          <a
+            href="https://maps.google.com/?q=MG+Road+Bengaluru"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[#D8CCC4] bg-[#FDF9F4] px-5 py-3 text-xs font-semibold text-[#681026] hover:border-[#681026] sm:self-center"
+          >
+            <MapPin className="h-4 w-4 text-[#C29140]" />
+            Open Google Maps
+          </a>
+        </div>
+      </section>
+
+      <AiSkinCheckModal open={aiOpen} onClose={() => setAiOpen(false)} />
+    </div>
+  );
+};
