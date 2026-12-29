@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   ChevronDown,
@@ -24,6 +24,25 @@ export const Navbar: React.FC = () => {
   } = useParlour();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   const primaryLinks: { id: PageId; label: string }[] = [
     { id: 'services', label: 'Services' },
@@ -117,18 +136,16 @@ export const Navbar: React.FC = () => {
             );
           })}
 
-          <div className="relative">
+          <div ref={moreRef} className="relative">
             <button
               onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
               className="flex items-center gap-0.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-[#6B5E5A] transition hover:text-[#681026]"
             >
               More <ChevronDown className="h-3.5 w-3.5" />
             </button>
             {moreOpen && (
-              <div
-                onMouseLeave={() => setMoreOpen(false)}
-                className="absolute right-0 mt-2 w-48 rounded-2xl border border-[#EFE4DA] bg-white p-1.5 shadow-lg"
-              >
+              <div className="absolute right-0 mt-2 w-48 rounded-2xl border border-[#EFE4DA] bg-white p-1.5 shadow-lg">
                 {moreLinks.map((m) => (
                   <button
                     key={m.id}

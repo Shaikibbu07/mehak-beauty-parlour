@@ -68,7 +68,9 @@ export const GalleryPage: React.FC = () => {
               <img
                 src={item.image}
                 alt={item.title}
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
               />
               <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-[#681026] backdrop-blur-xs">
                 {item.category}

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
@@ -7,20 +7,60 @@ import { MobileStickyBar } from './components/MobileStickyBar';
 import { Navbar } from './components/Navbar';
 import { WhatsAppHelpFloat } from './components/WhatsAppHelpFloat';
 import { ParlourProvider, useParlour } from './context/ParlourContext';
-import { AboutPage } from './pages/AboutPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { BookPage } from './pages/BookPage';
-import { BridalPage } from './pages/BridalPage';
-import { ContactPage } from './pages/ContactPage';
-import { GalleryPage } from './pages/GalleryPage';
 import { HomePage } from './pages/HomePage';
-import { HomeServicePage } from './pages/HomeServicePage';
-import { MembershipsPage } from './pages/MembershipsPage';
-import { MyAccountPage } from './pages/MyAccountPage';
-import { ReviewsPage } from './pages/ReviewsPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { StaffScannerPage } from './pages/StaffScannerPage';
-import { WalletPage } from './pages/WalletPage';
+
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminDashboardPage').then((m) => ({
+    default: m.AdminDashboardPage,
+  }))
+);
+const BookPage = lazy(() =>
+  import('./pages/BookPage').then((m) => ({ default: m.BookPage }))
+);
+const BridalPage = lazy(() =>
+  import('./pages/BridalPage').then((m) => ({ default: m.BridalPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then((m) => ({ default: m.GalleryPage }))
+);
+const HomeServicePage = lazy(() =>
+  import('./pages/HomeServicePage').then((m) => ({ default: m.HomeServicePage }))
+);
+const MembershipsPage = lazy(() =>
+  import('./pages/MembershipsPage').then((m) => ({ default: m.MembershipsPage }))
+);
+const MyAccountPage = lazy(() =>
+  import('./pages/MyAccountPage').then((m) => ({ default: m.MyAccountPage }))
+);
+const ReviewsPage = lazy(() =>
+  import('./pages/ReviewsPage').then((m) => ({ default: m.ReviewsPage }))
+);
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const StaffScannerPage = lazy(() =>
+  import('./pages/StaffScannerPage').then((m) => ({
+    default: m.StaffScannerPage,
+  }))
+);
+const WalletPage = lazy(() =>
+  import('./pages/WalletPage').then((m) => ({ default: m.WalletPage }))
+);
+
+const PageLoader: React.FC = () => (
+  <div className="mx-auto flex min-h-[50vh] max-w-6xl items-center justify-center px-4 py-16">
+    <div className="flex items-center gap-3 rounded-full border border-[#EFE4DA] bg-white px-5 py-2.5 text-xs font-semibold text-[#681026] shadow-xs">
+      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#C29140]" />
+      Loading Mehak Studio...
+    </div>
+  </div>
+);
 
 const AppShell: React.FC = () => {
   const { currentPage, toast } = useParlour();
@@ -75,7 +115,7 @@ const AppShell: React.FC = () => {
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
           >
-            {renderPage()}
+            <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
           </motion.div>
         </AnimatePresence>
       </main>

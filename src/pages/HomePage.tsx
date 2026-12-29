@@ -23,6 +23,7 @@ import { PARLOUR_INFO, SERVICE_CATEGORIES } from '../data/parlourData';
 export const HomePage: React.FC = () => {
   const {
     navigate,
+    navigateToServiceCategory,
     requestBooking,
     services,
     offers,
@@ -200,6 +201,8 @@ export const HomePage: React.FC = () => {
                     <img
                       src={pkg.image}
                       alt={pkg.name}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                     />
                     <span
@@ -275,14 +278,16 @@ export const HomePage: React.FC = () => {
           {categoryCards.map((c) => (
             <button
               key={c.category}
-              onClick={() => navigate('services')}
+              onClick={() => navigateToServiceCategory(c.category)}
               className="group flex flex-col overflow-hidden rounded-2xl border border-[#EFE4DA] bg-white text-left transition hover:border-[#C29140] hover:shadow-xs"
             >
               <div className="h-28 w-full shrink-0 overflow-hidden bg-[#F8F1EA]">
                 <img
                   src={c.image}
                   alt={c.category}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                 />
               </div>
               <div className="flex flex-1 flex-col justify-between p-3.5">
@@ -331,7 +336,9 @@ export const HomePage: React.FC = () => {
                   <img
                     src={srv.image}
                     alt={srv.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
                   />
                   <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#681026] backdrop-blur-xs">
                     {srv.availability === 'Both'
@@ -531,6 +538,8 @@ export const HomePage: React.FC = () => {
                   <img
                     src={item.src}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-top"
                   />
                   <span className="absolute top-2.5 left-2.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">

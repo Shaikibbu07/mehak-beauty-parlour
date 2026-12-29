@@ -6,6 +6,7 @@ import {
   OfferConfig,
   PageId,
   ReviewItem,
+  ServiceCategory,
   ServiceItem,
   StaffMember,
   WalletPack,
@@ -95,6 +96,9 @@ export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
 interface ParlourContextValue {
   currentPage: PageId;
   navigate: (page: PageId) => void;
+  selectedServiceCategory: 'All' | ServiceCategory;
+  setSelectedServiceCategory: (cat: 'All' | ServiceCategory) => void;
+  navigateToServiceCategory: (cat: 'All' | ServiceCategory) => void;
 
   // Customer Phone Login & Owner Phone Auth
   loggedInCustomerPhone: string | null;
@@ -231,6 +235,9 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPageFromHash);
+  const [selectedServiceCategory, setSelectedServiceCategory] = useState<
+    'All' | ServiceCategory
+  >('All');
   const [loggedInCustomerPhone, setLoggedInCustomerPhone] = useState<string | null>(null);
   const [isOwnerLoggedIn, setIsOwnerLoggedIn] = useState(false);
   const [customerAuthModalOpen, setCustomerAuthModalOpen] = useState(false);
@@ -358,6 +365,11 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       window.history.replaceState(null, '', window.location.pathname);
     }
     window.scrollTo(0, 0);
+  };
+
+  const navigateToServiceCategory = (cat: 'All' | ServiceCategory) => {
+    setSelectedServiceCategory(cat);
+    navigate('services');
   };
 
   const openCustomerAuthModal = (reason: 'general' | 'booking' = 'general') => {
@@ -1060,6 +1072,9 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         currentPage,
         navigate,
+        selectedServiceCategory,
+        setSelectedServiceCategory,
+        navigateToServiceCategory,
         loggedInCustomerPhone,
         loggedInCustomerWallet,
         isOwnerLoggedIn,
