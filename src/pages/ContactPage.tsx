@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { PhoneNumberInput } from '../components/PhoneNumberInput';
 
 export const ContactPage: React.FC = () => {
   const { logNotification, showToast } = useParlour();
@@ -184,16 +185,13 @@ export const ContactPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold">
+                  <label className="mb-1 block text-xs font-semibold">
                     Mobile / WhatsApp Number *
                   </label>
-                  <input
-                    required
-                    type="tel"
+                  <PhoneNumberInput
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="10-digit number"
-                    className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
+                    onChange={setPhone}
+                    placeholder="WhatsApp number (any country)"
                   />
                 </div>
                 <div>

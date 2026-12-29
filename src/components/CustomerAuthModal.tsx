@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { formatDisplayPhone, isValidLocalPhone } from '../utils/phone';
+import { PhoneNumberInput } from './PhoneNumberInput';
 
 export const CustomerAuthModal: React.FC = () => {
   const {
@@ -31,9 +33,10 @@ export const CustomerAuthModal: React.FC = () => {
   const [resendSeconds, setResendSeconds] = useState(0);
   const [error, setError] = useState('');
 
-  const cleanDigits = phone.replace(/\D/g, '').slice(-10);
+  const cleanDigits = phone.trim();
   const isOwnerPhone = cleanDigits === PARLOUR_INFO.ownerPhone;
   const existingCustomer = wallets.find((w) => w.phone === cleanDigits);
+  const formattedPhone = formatDisplayPhone(cleanDigits);
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -52,16 +55,21 @@ export const CustomerAuthModal: React.FC = () => {
     setOtpInput('');
     logNotification(
       'WhatsApp',
-      `+91 ${cleanDigits}`,
+      formattedPhone,
       `Verification OTP ${code} sent for Mehak Beauty Parlour login.`
     );
-    showToast(`Mehak SMS/WhatsApp OTP for +91 ${cleanDigits}: ${code}`, 12000);
+    showToast(`Mehak SMS/WhatsApp OTP for ${formattedPhone}: ${code}`, 12000);
   };
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cleanDigits.length < 10) {
-      setError('Please enter a valid 10-digit mobile number.');
+    const numericOnly = cleanDigits.replace(/\D/g, '');
+    const isPhoneValid = cleanDigits.startsWith('+')
+      ? numericOnly.length >= 8 && numericOnly.length <= 15
+      : isValidLocalPhone(numericOnly, '+91');
+
+    if (!isPhoneValid) {
+      setError('Please enter a valid mobile number with country code.');
       return;
     }
     if (!isOwnerPhone && !existingCustomer && !name.trim()) {
@@ -148,37 +156,26 @@ export const CustomerAuthModal: React.FC = () => {
         <p className="mt-1 text-xs text-[#6B5E5A]">
           {step === 'verify'
             ? isOwnerPhone
-              ? `Enter the 4-digit Owner Security PIN for +91 ${cleanDigits}.`
-              : `Enter the 4-digit verification code sent to +91 ${cleanDigits}.`
+              ? `Enter the 4-digit Owner Security PIN for ${formattedPhone}.`
+              : `Enter the 4-digit verification code sent to ${formattedPhone}.`
             : authPromptReason === 'booking'
-            ? 'Please share your mobile number so we can save your preferred slot and send your confirmation kindly on WhatsApp.'
-            : 'Sign in with your mobile number to view your bookings, wallet balance & rewards.'}
+            ? 'Please share your mobile number from any country so we can save your slot and send confirmation kindly on WhatsApp.'
+            : 'Sign in with your mobile number (India & all countries supported) to view bookings, wallet & rewards.'}
         </p>
 
         {step === 'phone' ? (
           <form onSubmit={handleContinue} className="mt-5 space-y-3.5">
             <div>
-              <label className="text-xs font-semibold text-[#681026]">
-                Mobile Number *
+              <label className="mb-1 block text-xs font-semibold text-[#681026]">
+                Country &amp; Mobile Number *
               </label>
-              <div className="mt-1 flex items-center overflow-hidden rounded-xl border border-[#EFE4DA] focus-within:border-[#681026]">
-                <span className="bg-[#FDF9F4] px-3 py-2.5 text-sm font-semibold text-[#681026]">
-                  +91
-                </span>
-                <input
-                  required
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => {
-                    setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
-                    setError('');
-                  }}
-                  placeholder="Enter 10-digit mobile number"
-                  className="w-full px-3 py-2.5 text-sm outline-none"
-                />
-              </div>
+              <PhoneNumberInput
+                value={phone}
+                onChange={(val) => {
+                  setPhone(val);
+                  setError('');
+                }}
+              />
             </div>
 
             {isOwnerPhone && (
@@ -188,7 +185,7 @@ export const CustomerAuthModal: React.FC = () => {
               </div>
             )}
 
-            {!isOwnerPhone && !existingCustomer && cleanDigits.length === 10 && (
+            {!isOwnerPhone && !existingCustomer && cleanDigits.replace(/\D/g, '').length >= 7 && (
               <div>
                 <label className="text-xs font-semibold text-[#681026]">
                   Full Name *

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { PhoneNumberInput } from '../components/PhoneNumberInput';
 import { Appointment } from '../types';
 
 const TIME_SLOTS = [
@@ -687,16 +688,13 @@ export const BookPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold">
+                <label className="mb-1 block text-xs font-semibold">
                   WhatsApp Mobile Number *
                 </label>
-                <input
-                  required
-                  type="tel"
+                <PhoneNumberInput
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="10-digit WhatsApp number"
-                  className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
+                  onChange={setPhone}
+                  placeholder="WhatsApp number (any country)"
                 />
               </div>
             </div>

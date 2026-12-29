@@ -17,6 +17,8 @@ import { DigitalWalletCard } from '../components/DigitalWalletCard';
 import { PageQuote } from '../components/BeautyQuoteBanner';
 import { useParlour } from '../context/ParlourContext';
 import { WALLET_PACKS } from '../data/parlourData';
+import { formatDisplayPhone } from '../utils/phone';
+import { PhoneNumberInput } from '../components/PhoneNumberInput';
 import { WalletPack } from '../types';
 
 const SCRATCH_PRIZES = [
@@ -118,7 +120,7 @@ export const WalletPage: React.FC = () => {
           {loggedInCustomerWallet ? (
             <div>
               <p className="mb-2 text-xs font-medium text-[#6B5E5A]">
-                Signed in as +91 {loggedInCustomerWallet.phone}
+                Signed in as {formatDisplayPhone(loggedInCustomerWallet.phone)}
               </p>
               <DigitalWalletCard wallet={loggedInCustomerWallet} />
             </div>
@@ -515,16 +517,13 @@ export const WalletPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-medium text-[#681026]">
+                <label className="mb-1 block text-xs font-medium text-[#681026]">
                   WhatsApp Mobile Number *
                 </label>
-                <input
-                  required
-                  type="tel"
+                <PhoneNumberInput
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="10-digit mobile number"
-                  className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
+                  onChange={setPhone}
+                  placeholder="WhatsApp number (any country)"
                 />
               </div>
 

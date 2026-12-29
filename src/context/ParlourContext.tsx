@@ -20,6 +20,7 @@ import {
   PARLOUR_INFO,
   STAFF_MEMBERS,
 } from '../data/parlourData';
+import { formatDisplayPhone, normalizePhone } from '../utils/phone';
 
 export interface NotificationLog {
   id: string;
@@ -217,11 +218,6 @@ function addMonthsIso(months: number): string {
 
 function nowTimeStr(): string {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
-
-function normalizePhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
 function getInitialPageFromHash(): PageId {
@@ -460,7 +456,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       setWallets((prev) => [created, ...prev]);
       setLoggedInCustomerPhone(cleanPhone);
       activeProfile = created;
-      showToast(`Logged in with +91 ${cleanPhone}!`);
+      showToast(`Logged in with ${formatDisplayPhone(cleanPhone)}!`);
     }
 
     setCustomerAuthModalOpen(false);
@@ -572,7 +568,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     setAppointments((prev) => [created, ...prev]);
     setBookingServices([]);
 
-    if (!loggedInCustomerPhone && cleanPhone.length === 10 && cleanPhone !== PARLOUR_INFO.ownerPhone) {
+    if (!loggedInCustomerPhone && cleanPhone.length >= 7 && cleanPhone !== PARLOUR_INFO.ownerPhone) {
       const existing = wallets.find((w) => w.phone === cleanPhone);
       if (existing) {
         setLoggedInCustomerPhone(cleanPhone);

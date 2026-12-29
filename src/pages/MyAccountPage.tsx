@@ -12,6 +12,7 @@ import {
 import { DigitalWalletCard } from '../components/DigitalWalletCard';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { formatDisplayPhone } from '../utils/phone';
 
 export const MyAccountPage: React.FC = () => {
   const {
@@ -59,7 +60,7 @@ export const MyAccountPage: React.FC = () => {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3 py-1 text-xs font-bold text-[#681026]">
             <User className="h-3.5 w-3.5 text-[#C29140]" />
-            Logged in with +91 {loggedInCustomerPhone}
+            Logged in with {formatDisplayPhone(loggedInCustomerPhone)}
           </span>
           <h1 className="mt-2 font-display text-4xl font-bold text-[#681026]">
             Welcome, {loggedInCustomerWallet.customerName}
@@ -144,7 +145,7 @@ export const MyAccountPage: React.FC = () => {
 
         {myBookings.length === 0 ? (
           <div className="mt-4 rounded-2xl bg-[#FDF9F4] p-6 text-center text-sm text-[#6B5E5A]">
-            No upcoming bookings yet for +91 {loggedInCustomerPhone}.{' '}
+            No upcoming bookings yet for {formatDisplayPhone(loggedInCustomerPhone)}.{' '}
             <button
               onClick={() => navigate('book')}
               className="font-bold text-[#681026] underline"

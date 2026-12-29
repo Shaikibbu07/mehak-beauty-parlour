@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Award, CheckCircle2, Gift, Star, X } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { formatDisplayPhone } from '../utils/phone';
 
 export const ReviewsPage: React.FC = () => {
   const { reviews, submitReview, offers, loggedInCustomerWallet } = useParlour();
@@ -119,7 +120,7 @@ export const ReviewsPage: React.FC = () => {
             </h3>
             <p className="mt-1 text-xs text-[#6B5E5A]">
               {loggedInCustomerWallet
-                ? `Submitting adds ₹${offers.reviewRewardAmount} directly to your Wallet (+91 ${loggedInCustomerWallet.phone}).`
+                ? `Submitting adds ₹${offers.reviewRewardAmount} directly to your Wallet (${formatDisplayPhone(loggedInCustomerWallet.phone)}).`
                 : `Login with your phone number to claim ₹${offers.reviewRewardAmount} Wallet credit!`}
             </p>
 
