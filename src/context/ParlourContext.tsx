@@ -380,14 +380,32 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed.services) setServices(parsed.services);
+        if (parsed.services) {
+          const defaultsById = new Map(INITIAL_SERVICES.map((s) => [s.id, s]));
+          setServices(
+            (parsed.services as ServiceItem[]).map((s) => {
+              const def = defaultsById.get(s.id);
+              return def
+                ? {
+                    ...s,
+                    image: def.image,
+                    imagePosition: def.imagePosition,
+                  }
+                : s;
+            })
+          );
+        }
         if (parsed.bridalSlides?.length) setBridalSlides(parsed.bridalSlides);
         if (parsed.staffMembers) setStaffMembers(parsed.staffMembers);
         if (parsed.offers) setOffers(parsed.offers);
         if (parsed.offerPosts?.length) setOfferPosts(parsed.offerPosts);
         if (parsed.appointments) setAppointments(parsed.appointments);
         if (parsed.wallets?.length) setWallets(parsed.wallets);
-        if (parsed.reviews) setReviews(parsed.reviews);
+        if (parsed.reviews) {
+          const savedIds = new Set((parsed.reviews as ReviewItem[]).map((r) => r.id));
+          const missingDefaults = INITIAL_REVIEWS.filter((r) => !savedIds.has(r.id));
+          setReviews([...(parsed.reviews as ReviewItem[]), ...missingDefaults]);
+        }
         if (parsed.notifications) setNotifications(parsed.notifications);
         if (parsed.loggedInCustomerPhone) {
           setLoggedInCustomerPhone(parsed.loggedInCustomerPhone);
