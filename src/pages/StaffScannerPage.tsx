@@ -154,13 +154,6 @@ export const StaffScannerPage: React.FC = () => {
             >
               Login to Staff Portal
             </button>
-            <button
-              type="button"
-              onClick={() => setStaffUnlocked(true)}
-              className="w-full rounded-full border border-[#EFE4DA] py-2.5 text-xs font-semibold text-[#681026] hover:bg-[#FDF9F4]"
-            >
-              Quick Demo Staff Login (PIN 2222)
-            </button>
           </form>
 
           <button
