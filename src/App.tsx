@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Home } from 'lucide-react';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { Footer } from './components/Footer';
 import { MobileStickyBar } from './components/MobileStickyBar';
@@ -8,6 +8,24 @@ import { Navbar } from './components/Navbar';
 import { WhatsAppHelpFloat } from './components/WhatsAppHelpFloat';
 import { ParlourProvider, useParlour } from './context/ParlourContext';
 import { HomePage } from './pages/HomePage';
+import { PageId } from './types';
+
+const PAGE_LABELS: Record<PageId, string> = {
+  home: 'Home',
+  services: 'Services & Prices',
+  'home-service': 'Home Service',
+  bridal: 'Bridal Atelier',
+  wallet: 'Wallet Super Card',
+  memberships: 'Memberships & Plans',
+  book: 'Book Appointment',
+  gallery: 'Lookbook Gallery',
+  reviews: 'Guest Reviews',
+  about: 'About Our Studio',
+  contact: 'Concierge & Map',
+  account: 'My Sanctuary',
+  staff: 'Staff Portal',
+  admin: 'Owner Portal',
+};
 
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
@@ -63,9 +81,10 @@ const PageLoader: React.FC = () => (
 );
 
 const AppShell: React.FC = () => {
-  const { currentPage, toast } = useParlour();
+  const { currentPage, navigate, previousPage, goBack, toast } = useParlour();
 
   const isInternalPortal = currentPage === 'admin' || currentPage === 'staff';
+  const backLabel = previousPage ? PAGE_LABELS[previousPage] : 'Home';
 
   const renderPage = () => {
     switch (currentPage) {
@@ -107,6 +126,34 @@ const AppShell: React.FC = () => {
       {!isInternalPortal && <Navbar />}
 
       <main className="flex-1">
+        {!isInternalPortal && currentPage !== 'home' && (
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-5 sm:px-6">
+            <button
+              type="button"
+              onClick={goBack}
+              className="inline-flex items-center gap-2 rounded-full border border-[#EFE4DA] bg-white px-4 py-1.5 text-xs font-semibold text-[#681026] shadow-2xs transition hover:-translate-x-0.5 hover:border-[#C29140]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-[#C29140]" />
+              Back to {backLabel}
+            </button>
+
+            <div className="hidden items-center gap-1.5 text-[11px] text-[#8D7B74] sm:flex">
+              <button
+                type="button"
+                onClick={() => navigate('home')}
+                className="inline-flex items-center gap-1 hover:text-[#681026]"
+              >
+                <Home className="h-3 w-3 text-[#C29140]" />
+                Home
+              </button>
+              <span>/</span>
+              <span className="font-semibold text-[#681026]">
+                {PAGE_LABELS[currentPage]}
+              </span>
+            </div>
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPage}

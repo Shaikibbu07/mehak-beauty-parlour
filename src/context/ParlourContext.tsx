@@ -175,6 +175,8 @@ export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
 interface ParlourContextValue {
   currentPage: PageId;
   navigate: (page: PageId) => void;
+  previousPage: PageId | null;
+  goBack: () => void;
   studioTheme: StudioThemeId;
   setStudioTheme: (theme: StudioThemeId) => void;
   selectedServiceCategory: 'All' | ServiceCategory;
@@ -316,6 +318,9 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPageFromHash);
+  const [pageHistory, setPageHistory] = useState<PageId[]>(() => [
+    getInitialPageFromHash(),
+  ]);
   const [studioTheme, setStudioThemeState] = useState<StudioThemeId>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as StudioThemeId | null;
@@ -418,8 +423,22 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         setCurrentPage(next);
       }
     };
+    const onPopState = (e: PopStateEvent) => {
+      const statePage = (e.state as { page?: PageId } | null)?.page;
+      if (statePage) {
+        setCurrentPage(statePage);
+        window.scrollTo(0, 0);
+      } else {
+        const hashPage = getInitialPageFromHash();
+        setCurrentPage(hashPage);
+      }
+    };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   useEffect(() => {
@@ -466,14 +485,42 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const navigate = (page: PageId) => {
     setCurrentPage(page);
+    setPageHistory((prev) =>
+      prev[prev.length - 1] === page ? prev : [...prev, page].slice(-12)
+    );
     if (page === 'admin') {
-      window.location.hash = '#/owner';
+      window.history.pushState({ page }, '', '#/owner');
     } else if (page === 'staff') {
-      window.location.hash = '#/staff';
-    } else if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname);
+      window.history.pushState({ page }, '', '#/staff');
+    } else {
+      window.history.pushState({ page }, '', window.location.pathname);
     }
     window.scrollTo(0, 0);
+  };
+
+  const previousPage =
+    pageHistory.length > 1 ? pageHistory[pageHistory.length - 2] : null;
+
+  const goBack = () => {
+    if (pageHistory.length > 1) {
+      const target = pageHistory[pageHistory.length - 2];
+      setPageHistory((prev) => prev.slice(0, -1));
+      setCurrentPage(target);
+      if (target === 'admin') {
+        window.history.replaceState({ page: target }, '', '#/owner');
+      } else if (target === 'staff') {
+        window.history.replaceState({ page: target }, '', '#/staff');
+      } else {
+        window.history.replaceState(
+          { page: target },
+          '',
+          window.location.pathname
+        );
+      }
+      window.scrollTo(0, 0);
+      return;
+    }
+    navigate('home');
   };
 
   const navigateToServiceCategory = (cat: 'All' | ServiceCategory) => {
@@ -1211,6 +1258,8 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         currentPage,
         navigate,
+        previousPage,
+        goBack,
         studioTheme,
         setStudioTheme,
         selectedServiceCategory,
