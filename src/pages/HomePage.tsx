@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  Calendar,
+  CalendarHeart,
   Clock,
+  Crown,
   Home,
   Instagram,
   MapPin,
@@ -55,12 +56,12 @@ export const HomePage: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="md:col-span-6"
           >
             <p className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wide text-[#6B5E5A]">
-              <Star className="h-3.5 w-3.5 fill-[#8A5D19] text-[#8A5D19]" />
-              4.9 Rated · “Invest in yourself, You are beautiful”
+              <Crown className="h-3.5 w-3.5 text-[#C29140]" />
+              4.9 Rated Studio · “Invest in yourself, You are beautiful”
             </p>
 
             <h1 className="mt-3 font-display text-4xl leading-[1.08] font-bold tracking-tight text-[#681026] sm:text-5xl lg:text-6xl">
@@ -71,9 +72,9 @@ export const HomePage: React.FC = () => {
             </h1>
 
             <p className="mt-4 max-w-md text-sm leading-relaxed text-[#6B5E5A] sm:text-base">
-              Book facials, threading, waxing, hair spa, keratin, bridal makeup
-              &amp; mehndi at our parlour or comfortably at home—with clear
-              prices and instant wallet rewards.
+              Indulge in bespoke facials, threading, waxing, hair spa, keratin,
+              bridal artistry &amp; mehndi at our studio or in your home—crafted
+              with transparent pricing and instant wallet privileges.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -81,7 +82,7 @@ export const HomePage: React.FC = () => {
                 onClick={() => requestBooking('At Parlour')}
                 className="flex items-center gap-2.5 rounded-full bg-[#681026] px-8 py-4 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#4E0B1C] sm:text-base"
               >
-                <Calendar className="h-5 w-5 text-[#E3B86B]" />
+                <CalendarHeart className="h-5 w-5 text-[#E3B86B]" />
                 Book Now
               </button>
 
@@ -102,7 +103,7 @@ export const HomePage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
-                WhatsApp
+                WhatsApp Concierge
               </a>
               <span className="text-[#DED3CB]">·</span>
               <a

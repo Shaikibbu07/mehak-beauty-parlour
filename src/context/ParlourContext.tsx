@@ -22,6 +22,56 @@ import {
 } from '../data/parlourData';
 import { formatDisplayPhone, normalizePhone } from '../utils/phone';
 
+export type StudioThemeId =
+  | 'royal-maroon'
+  | 'rose-pearl'
+  | 'emerald-gold'
+  | 'midnight-velvet';
+
+export interface StudioThemeOption {
+  id: StudioThemeId;
+  name: string;
+  tagline: string;
+  swatchPrimary: string;
+  swatchBg: string;
+  swatchGold: string;
+}
+
+export const STUDIO_THEMES: StudioThemeOption[] = [
+  {
+    id: 'royal-maroon',
+    name: 'Royal Maroon & Ivory',
+    tagline: 'Signature bridal velvet & warm silk',
+    swatchPrimary: '#681026',
+    swatchBg: '#FDF9F4',
+    swatchGold: '#C29140',
+  },
+  {
+    id: 'rose-pearl',
+    name: 'Rose Gold Pearl',
+    tagline: 'Soft petal blush & rose-gold shimmer',
+    swatchPrimary: '#7D2148',
+    swatchBg: '#FFF7F9',
+    swatchGold: '#D18276',
+  },
+  {
+    id: 'emerald-gold',
+    name: 'Emerald & Kundan',
+    tagline: 'Heritage jewel emerald & antique gold',
+    swatchPrimary: '#0F4C3A',
+    swatchBg: '#F7FAF8',
+    swatchGold: '#B48428',
+  },
+  {
+    id: 'midnight-velvet',
+    name: 'Midnight Velvet Glam',
+    tagline: 'Evening obsidian & champagne glow',
+    swatchPrimary: '#9A2243',
+    swatchBg: '#140B10',
+    swatchGold: '#E3B86B',
+  },
+];
+
 export interface NotificationLog {
   id: string;
   timestamp: string;
@@ -97,6 +147,8 @@ export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
 interface ParlourContextValue {
   currentPage: PageId;
   navigate: (page: PageId) => void;
+  studioTheme: StudioThemeId;
+  setStudioTheme: (theme: StudioThemeId) => void;
   selectedServiceCategory: 'All' | ServiceCategory;
   setSelectedServiceCategory: (cat: 'All' | ServiceCategory) => void;
   navigateToServiceCategory: (cat: 'All' | ServiceCategory) => void;
@@ -203,6 +255,7 @@ interface ParlourContextValue {
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
 
 const STORAGE_KEY = 'mehak_parlour_v11';
+const THEME_STORAGE_KEY = 'mehak_theme_v1';
 
 function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
   if (totalSpent >= 10000) return 'Diamond';
@@ -231,6 +284,15 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPageFromHash);
+  const [studioTheme, setStudioThemeState] = useState<StudioThemeId>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as StudioThemeId | null;
+      if (saved && STUDIO_THEMES.some((t) => t.id === saved)) return saved;
+    } catch {
+      // Ignore storage access errors
+    }
+    return 'royal-maroon';
+  });
   const [selectedServiceCategory, setSelectedServiceCategory] = useState<
     'All' | ServiceCategory
   >('All');
@@ -299,6 +361,21 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       // Ignore malformed storage
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = studioTheme;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, studioTheme);
+    } catch {
+      // Ignore quota errors
+    }
+  }, [studioTheme]);
+
+  const setStudioTheme = (theme: StudioThemeId) => {
+    setStudioThemeState(theme);
+    const label = STUDIO_THEMES.find((t) => t.id === theme)?.name || theme;
+    showToast(`Studio theme switched to ${label}`);
+  };
 
   useEffect(() => {
     const onHashChange = () => {
@@ -473,7 +550,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     if (currentPage === 'account') {
       navigate('home');
     }
-    showToast('Logged out.');
+    showToast('Signed out safely. We look forward to welcoming you again!');
   };
 
   const logoutOwner = () => {
@@ -1068,6 +1145,8 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         currentPage,
         navigate,
+        studioTheme,
+        setStudioTheme,
         selectedServiceCategory,
         setSelectedServiceCategory,
         navigateToServiceCategory,

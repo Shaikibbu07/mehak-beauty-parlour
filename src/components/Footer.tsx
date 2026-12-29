@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Instagram,
   Lock,
+  LogOut,
   MapPin,
   MessageCircle,
   Phone,
@@ -11,7 +12,13 @@ import { PARLOUR_INFO } from '../data/parlourData';
 import { MehakLogo } from './MehakLogo';
 
 export const Footer: React.FC = () => {
-  const { navigate, requestBooking, openCustomerAuthModal, loggedInCustomerWallet } = useParlour();
+  const {
+    navigate,
+    requestBooking,
+    openCustomerAuthModal,
+    loggedInCustomerWallet,
+    logoutCustomer,
+  } = useParlour();
 
   return (
     <footer className="border-t border-[#EFE4DA] bg-[#F8F1EA] pb-24 text-[#681026] sm:pb-10">
@@ -99,33 +106,41 @@ export const Footer: React.FC = () => {
 
         <div>
           <h4 className="text-xs font-semibold tracking-wider text-[#8D7B74] uppercase">
-            Customer Account
+            Guest Sanctuary
           </h4>
           <p className="mt-3 text-xs text-[#6B5E5A]">
-            Login with your phone number to check your bookings and wallet
-            balance.
+            Sign in with your mobile number to view reserved sessions, rewards,
+            and wallet privileges.
           </p>
           <div className="mt-4 space-y-2">
             {loggedInCustomerWallet ? (
-              <button
-                onClick={() => navigate('account')}
-                className="w-full rounded-full bg-[#681026] px-4 py-2.5 text-xs font-semibold text-white"
-              >
-                My Account ({loggedInCustomerWallet.customerName})
-              </button>
+              <>
+                <button
+                  onClick={() => navigate('account')}
+                  className="w-full rounded-full bg-[#681026] px-4 py-2.5 text-xs font-semibold text-white"
+                >
+                  My Sanctuary ({loggedInCustomerWallet.customerName})
+                </button>
+                <button
+                  onClick={logoutCustomer}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D8CCC4] bg-white px-4 py-2 text-xs font-semibold text-rose-700"
+                >
+                  <LogOut className="h-3.5 w-3.5" /> Sign Out
+                </button>
+              </>
             ) : (
               <button
                 onClick={() => openCustomerAuthModal('general')}
                 className="w-full rounded-full bg-[#681026] px-4 py-2.5 text-xs font-semibold text-white"
               >
-                Login With Phone Number
+                Guest Sign In
               </button>
             )}
             <button
               onClick={() => requestBooking()}
               className="w-full rounded-full border border-[#D8CCC4] bg-white px-4 py-2.5 text-xs font-semibold text-[#681026]"
             >
-              Book Appointment
+              Reserve Appointment
             </button>
           </div>
         </div>

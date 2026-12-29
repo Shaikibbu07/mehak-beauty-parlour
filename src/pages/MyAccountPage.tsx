@@ -1,16 +1,19 @@
 import React from 'react';
 import {
-  CalendarCheck,
+  CalendarHeart,
+  Check,
+  Crown,
+  Gem,
   Home,
   LogOut,
   MessageCircle,
+  Palette,
   Phone,
   Sparkles,
-  User,
   Wallet,
 } from 'lucide-react';
 import { DigitalWalletCard } from '../components/DigitalWalletCard';
-import { useParlour } from '../context/ParlourContext';
+import { STUDIO_THEMES, useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
 import { formatDisplayPhone } from '../utils/phone';
 
@@ -20,6 +23,8 @@ export const MyAccountPage: React.FC = () => {
     loggedInCustomerWallet,
     openCustomerAuthModal,
     logoutCustomer,
+    studioTheme,
+    setStudioTheme,
     appointments,
     navigate,
   } = useParlour();
@@ -58,21 +63,78 @@ export const MyAccountPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE4DA] pb-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3 py-1 text-xs font-bold text-[#681026]">
-            <User className="h-3.5 w-3.5 text-[#C29140]" />
-            Logged in with {formatDisplayPhone(loggedInCustomerPhone)}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3 py-1 text-xs font-bold text-[#681026]">
+              <Crown className="h-3.5 w-3.5 text-[#C29140]" />
+              {loggedInCustomerWallet.vipTier} Sanctuary ·{' '}
+              {formatDisplayPhone(loggedInCustomerPhone)}
+            </span>
+          </div>
           <h1 className="mt-2 font-display text-4xl font-bold text-[#681026]">
             Welcome, {loggedInCustomerWallet.customerName}
           </h1>
         </div>
         <button
           onClick={logoutCustomer}
-          className="flex items-center gap-1.5 rounded-full border border-[#EFE4DA] bg-white px-4 py-2 text-xs font-semibold text-[#6B5E5A] hover:text-[#681026]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE4DA] bg-white px-5 py-2.5 text-xs font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-50"
         >
-          <LogOut className="h-3.5 w-3.5" /> Logout
+          <LogOut className="h-3.5 w-3.5" /> Sign Out
         </button>
       </div>
+
+      {/* Personalized Studio Theme Picker */}
+      <section className="rounded-3xl border border-[#EFE4DA] bg-white p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#8A5D19] uppercase">
+              <Palette className="h-3.5 w-3.5 text-[#C29140]" />
+              Personalize Your Experience
+            </p>
+            <h2 className="mt-0.5 font-display text-2xl font-bold text-[#681026]">
+              Choose Your Studio Theme
+            </h2>
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {STUDIO_THEMES.map((t) => {
+            const active = studioTheme === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setStudioTheme(t.id)}
+                className={`flex items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+                  active
+                    ? 'border-[#C29140] bg-[#FDF2F4] ring-1 ring-[#C29140]/40'
+                    : 'border-[#EFE4DA] bg-[#FDF9F4] hover:border-[#C29140]'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="flex -space-x-1">
+                    <span
+                      className="h-4 w-4 rounded-full border border-white"
+                      style={{ backgroundColor: t.swatchPrimary }}
+                    />
+                    <span
+                      className="h-4 w-4 rounded-full border border-black/10"
+                      style={{ backgroundColor: t.swatchBg }}
+                    />
+                    <span
+                      className="h-4 w-4 rounded-full border border-white"
+                      style={{ backgroundColor: t.swatchGold }}
+                    />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-[#681026]">{t.name}</p>
+                    <p className="text-[10px] text-[#6B5E5A]">{t.tagline}</p>
+                  </div>
+                </div>
+                {active && <Check className="h-4 w-4 text-[#C29140]" />}
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Wallet + Profile */}
       <div className="grid gap-8 lg:grid-cols-12">
@@ -100,8 +162,9 @@ export const MyAccountPage: React.FC = () => {
         </div>
 
         <div className="space-y-4 rounded-3xl border border-[#EFE4DA] bg-white p-6 lg:col-span-5">
-          <h2 className="font-display text-2xl font-bold text-[#681026]">
-            My Saved Beauty Profile
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-[#681026]">
+            <Gem className="h-5 w-5 text-[#C29140]" />
+            Curated Beauty Profile
           </h2>
           <div className="space-y-2.5 text-xs text-[#6B5E5A]">
             <div className="flex justify-between rounded-xl bg-[#FDF9F4] px-3.5 py-2.5">
@@ -139,8 +202,8 @@ export const MyAccountPage: React.FC = () => {
       {/* My Bookings */}
       <section className="rounded-3xl border border-[#EFE4DA] bg-white p-6">
         <h2 className="flex items-center gap-2 font-display text-3xl font-bold text-[#681026]">
-          <CalendarCheck className="h-6 w-6 text-[#681026]" />
-          My Appointments ({myBookings.length})
+          <CalendarHeart className="h-6 w-6 text-[#C29140]" />
+          My Reserved Sessions ({myBookings.length})
         </h2>
 
         {myBookings.length === 0 ? (
