@@ -22,6 +22,7 @@ import {
   STAFF_MEMBERS,
 } from '../data/parlourData';
 import { formatDisplayPhone, normalizePhone } from '../utils/phone';
+import { verifyOwnerPhone } from '../utils/auth';
 
 export type StudioThemeId =
   | 'royal-maroon'
@@ -191,8 +192,8 @@ interface ParlourContextValue {
   authPromptReason: 'general' | 'booking';
   openCustomerAuthModal: (reason?: 'general' | 'booking') => void;
   closeCustomerAuthModal: () => void;
-  loginCustomerWithPhone: (phone: string, name?: string) => CustomerWallet | null;
-  loginOwnerWithPhone: (phone: string) => boolean;
+  loginCustomerWithPhone: (phone: string, name?: string) => Promise<CustomerWallet | null>;
+  loginOwnerWithPhone: (phone: string, preVerified?: boolean) => Promise<boolean>;
   logoutCustomer: () => void;
   logoutOwner: () => void;
 
@@ -307,11 +308,34 @@ function nowTimeStr(): string {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+const VALID_HASH_PAGES: Record<string, PageId> = {
+  '': 'home',
+  home: 'home',
+  services: 'services',
+  'home-service': 'home-service',
+  bridal: 'bridal',
+  wallet: 'wallet',
+  memberships: 'memberships',
+  book: 'book',
+  gallery: 'gallery',
+  reviews: 'reviews',
+  about: 'about',
+  contact: 'contact',
+  account: 'account',
+  staff: 'staff',
+  owner: 'admin',
+  admin: 'admin',
+};
+
+function pageToHash(page: PageId): string {
+  if (page === 'home') return window.location.pathname;
+  if (page === 'admin') return '#/owner';
+  return `#/${page}`;
+}
+
 function getInitialPageFromHash(): PageId {
-  const hash = window.location.hash.replace('#/', '').replace('#', '');
-  if (hash === 'owner' || hash === 'admin') return 'admin';
-  if (hash === 'staff') return 'staff';
-  return 'home';
+  const hash = window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '').toLowerCase();
+  return VALID_HASH_PAGES[hash] || 'home';
 }
 
 export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -355,7 +379,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       id: 'notif-1',
       timestamp: 'Today, 10:15 AM',
       channel: 'WhatsApp',
-      recipient: 'Neha Kapoor (9820112244)',
+      recipient: 'Neha Kapoor (9000000004)',
       message: 'Appointment APT-841 confirmed for Signature Glow Facial + Eyebrow Threading.',
     },
     {
@@ -410,9 +434,6 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         if (parsed.loggedInCustomerPhone) {
           setLoggedInCustomerPhone(parsed.loggedInCustomerPhone);
         }
-        if (parsed.isOwnerLoggedIn) {
-          setIsOwnerLoggedIn(true);
-        }
       }
     } catch {
       // Ignore malformed storage
@@ -437,9 +458,8 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const onHashChange = () => {
       const next = getInitialPageFromHash();
-      if (next === 'admin' || next === 'staff') {
-        setCurrentPage(next);
-      }
+      setCurrentPage(next);
+      window.scrollTo(0, 0);
     };
     const onPopState = (e: PopStateEvent) => {
       const statePage = (e.state as { page?: PageId } | null)?.page;
@@ -447,8 +467,8 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         setCurrentPage(statePage);
         window.scrollTo(0, 0);
       } else {
-        const hashPage = getInitialPageFromHash();
-        setCurrentPage(hashPage);
+        setCurrentPage(getInitialPageFromHash());
+        window.scrollTo(0, 0);
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -474,7 +494,6 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
           reviews,
           notifications,
           loggedInCustomerPhone,
-          isOwnerLoggedIn,
         })
       );
     } catch {
@@ -491,7 +510,6 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     reviews,
     notifications,
     loggedInCustomerPhone,
-    isOwnerLoggedIn,
   ]);
 
   const showToast = (msg: string, durationMs = 3800) => {
@@ -506,13 +524,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     setPageHistory((prev) =>
       prev[prev.length - 1] === page ? prev : [...prev, page].slice(-12)
     );
-    if (page === 'admin') {
-      window.history.pushState({ page }, '', '#/owner');
-    } else if (page === 'staff') {
-      window.history.pushState({ page }, '', '#/staff');
-    } else {
-      window.history.pushState({ page }, '', window.location.pathname);
-    }
+    window.history.pushState({ page }, '', pageToHash(page));
     window.scrollTo(0, 0);
   };
 
@@ -524,17 +536,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       const target = pageHistory[pageHistory.length - 2];
       setPageHistory((prev) => prev.slice(0, -1));
       setCurrentPage(target);
-      if (target === 'admin') {
-        window.history.replaceState({ page: target }, '', '#/owner');
-      } else if (target === 'staff') {
-        window.history.replaceState({ page: target }, '', '#/staff');
-      } else {
-        window.history.replaceState(
-          { page: target },
-          '',
-          window.location.pathname
-        );
-      }
+      window.history.replaceState({ page: target }, '', pageToHash(target));
       window.scrollTo(0, 0);
       return;
     }
@@ -571,28 +573,31 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     ? wallets.find((w) => w.phone === loggedInCustomerPhone) || null
     : null;
 
-  const loginOwnerWithPhone = (rawPhone: string): boolean => {
+  const loginOwnerWithPhone = async (
+    rawPhone: string,
+    preVerified = false
+  ): Promise<boolean> => {
     const cleanPhone = normalizePhone(rawPhone);
-    if (cleanPhone === PARLOUR_INFO.ownerPhone) {
+    const validPhone = preVerified || (await verifyOwnerPhone(cleanPhone));
+    if (validPhone) {
       setIsOwnerLoggedIn(true);
       setCustomerAuthModalOpen(false);
       setPendingBookingAfterLogin(false);
       navigate('admin');
-      showToast(`Welcome, Owner ${PARLOUR_INFO.ownerName} (${cleanPhone})!`);
+      showToast(`Welcome, Owner ${PARLOUR_INFO.ownerName}!`);
       return true;
     }
     return false;
   };
 
-  const loginCustomerWithPhone = (
+  const loginCustomerWithPhone = async (
     rawPhone: string,
     name?: string
-  ): CustomerWallet | null => {
+  ): Promise<CustomerWallet | null> => {
     const cleanPhone = normalizePhone(rawPhone);
 
-    // If the default Owner phone number logs in, grant Owner portal access!
-    if (cleanPhone === PARLOUR_INFO.ownerPhone) {
-      loginOwnerWithPhone(cleanPhone);
+    // Protect owner portal: never auto-elevate to owner from customer helper
+    if (await verifyOwnerPhone(cleanPhone)) {
       return null;
     }
 
@@ -776,12 +781,12 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     setAppointments((prev) => [created, ...prev]);
     setBookingServices([]);
 
-    if (!loggedInCustomerPhone && cleanPhone.length >= 7 && cleanPhone !== PARLOUR_INFO.ownerPhone) {
+    if (!loggedInCustomerPhone && cleanPhone.length >= 7) {
       const existing = wallets.find((w) => w.phone === cleanPhone);
       if (existing) {
         setLoggedInCustomerPhone(cleanPhone);
       } else {
-        loginCustomerWithPhone(cleanPhone, apt.customerName);
+        void loginCustomerWithPhone(cleanPhone, apt.customerName);
       }
     }
 

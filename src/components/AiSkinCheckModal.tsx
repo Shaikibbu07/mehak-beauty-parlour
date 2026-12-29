@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Camera, CheckCircle2, Sparkles, Upload, X } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 
@@ -16,6 +16,15 @@ export const AiSkinCheckModal: React.FC<AiSkinCheckModalProps> = ({
   const [skinConcern, setSkinConcern] = useState<'Glow' | 'Tan & Dullness' | 'Dryness' | 'Sensitive'>('Glow');
   const [budget, setBudget] = useState<'Under ₹700' | '₹700 – ₹1,500' | '₹1,500+'>('₹700 – ₹1,500');
   const [analyzed, setAnalyzed] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -41,8 +50,17 @@ export const AiSkinCheckModal: React.FC<AiSkinCheckModalProps> = ({
   })();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI Skin Check"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
+      >
         <button
           onClick={onClose}
           className="absolute top-4 right-4 rounded-full p-1.5 text-[#6B5E5A] hover:bg-[#FDF9F4]"

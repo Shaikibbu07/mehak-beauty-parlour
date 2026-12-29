@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bell,
   CheckCircle2,
@@ -17,7 +17,7 @@ import { DigitalWalletCard } from '../components/DigitalWalletCard';
 import { PageQuote } from '../components/BeautyQuoteBanner';
 import { useParlour } from '../context/ParlourContext';
 import { WALLET_PACKS } from '../data/parlourData';
-import { formatDisplayPhone } from '../utils/phone';
+import { formatDisplayPhone, isValidStoredPhone } from '../utils/phone';
 import { PhoneNumberInput } from '../components/PhoneNumberInput';
 import { WalletPack } from '../types';
 
@@ -52,10 +52,32 @@ export const WalletPage: React.FC = () => {
   const [newFamilyMember, setNewFamilyMember] = useState('');
   const [friendReferralName, setFriendReferralName] = useState('');
   const [scratched, setScratched] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+
+  useEffect(() => {
+    if (!selectedPack) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedPack(null);
+        setCheckoutError('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPack]);
 
   const handleCheckout = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPack || !customerName.trim() || !phone.trim()) return;
+    if (!selectedPack) return;
+    if (!customerName.trim()) {
+      setCheckoutError('Please enter your full name.');
+      return;
+    }
+    if (!isValidStoredPhone(phone)) {
+      setCheckoutError('Please enter a valid 10-digit or international WhatsApp number.');
+      return;
+    }
+    setCheckoutError('');
     purchaseWalletPack({
       customerName,
       phone,
@@ -64,7 +86,7 @@ export const WalletPage: React.FC = () => {
       birthdayMonth,
     });
     showToast(
-      `Wallet Super Card activated! ₹${selectedPack.creditAmount.toLocaleString('en-IN')} credited.`
+      `Wallet Super Card preview activated! ₹${selectedPack.creditAmount.toLocaleString('en-IN')} ready.`
     );
     setSelectedPack(null);
     setCustomerName('');
@@ -483,10 +505,18 @@ export const WalletPage: React.FC = () => {
 
       {/* Checkout Modal */}
       {selectedPack && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Wallet Super Card Checkout"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        >
           <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
             <button
-              onClick={() => setSelectedPack(null)}
+              onClick={() => {
+                setSelectedPack(null);
+                setCheckoutError('');
+              }}
               className="absolute top-4 right-4 rounded-full p-1.5 text-[#8D7B74] hover:bg-[#FDF9F4]"
               aria-label="Close wallet checkout"
             >
@@ -501,7 +531,7 @@ export const WalletPage: React.FC = () => {
               {selectedPack.creditAmount.toLocaleString('en-IN')}
             </h3>
 
-            <form onSubmit={handleCheckout} className="mt-5 space-y-3.5">
+            <form noValidate onSubmit={handleCheckout} className="mt-5 space-y-3.5">
               <div>
                 <label className="text-xs font-medium text-[#681026]">
                   Full Name *
@@ -510,7 +540,10 @@ export const WalletPage: React.FC = () => {
                   required
                   type="text"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={(e) => {
+                    setCustomerName(e.target.value);
+                    setCheckoutError('');
+                  }}
                   placeholder="Your name"
                   className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
                 />
@@ -522,7 +555,10 @@ export const WalletPage: React.FC = () => {
                 </label>
                 <PhoneNumberInput
                   value={phone}
-                  onChange={setPhone}
+                  onChange={(val) => {
+                    setPhone(val);
+                    setCheckoutError('');
+                  }}
                   placeholder="WhatsApp number (any country)"
                 />
               </div>
@@ -584,6 +620,16 @@ export const WalletPage: React.FC = () => {
                   ))}
                 </div>
               </div>
+
+              {checkoutError && (
+                <p className="text-xs font-semibold text-rose-700">{checkoutError}</p>
+              )}
+
+              <p className="rounded-xl bg-[#FDF9F4] px-3 py-2 text-[11px] text-[#6B5E5A]">
+                Preview checkout: activates your digital Wallet Super Card pass
+                immediately for studio &amp; home use (UPI/Card settled at
+                counter or WhatsApp link).
+              </p>
 
               <button
                 type="submit"

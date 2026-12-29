@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Instagram,
   Lock,
@@ -9,6 +9,7 @@ import {
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
 import { WhatsAppLineIcon } from './BrandIcons';
+import { LegalPolicyModal, LegalTab } from './LegalPolicyModal';
 import { MehakLogo } from './MehakLogo';
 
 export const Footer: React.FC = () => {
@@ -19,6 +20,7 @@ export const Footer: React.FC = () => {
     loggedInCustomerWallet,
     logoutCustomer,
   } = useParlour();
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
 
   return (
     <footer className="border-t border-[#EFE4DA] bg-[#F8F1EA] pb-24 text-[#681026] sm:pb-10">
@@ -152,7 +154,21 @@ export const Footer: React.FC = () => {
             © {new Date().getFullYear()} {PARLOUR_INFO.name} · Skin · Makeup ·
             Hair · Confidence — A More Beautiful Tomorrow
           </span>
-          <div className="flex items-center gap-4 text-[11px]">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setLegalTab('privacy')}
+              className="hover:text-[#681026] underline decoration-[#C29140]/60 underline-offset-2"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalTab('refund')}
+              className="hover:text-[#681026] underline decoration-[#C29140]/60 underline-offset-2"
+            >
+              Refund &amp; Expiry Policy
+            </button>
             <button
               onClick={() => navigate('staff')}
               className="flex items-center gap-1 hover:text-[#681026]"
@@ -168,6 +184,12 @@ export const Footer: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <LegalPolicyModal
+        tab={legalTab}
+        onChangeTab={setLegalTab}
+        onClose={() => setLegalTab(null)}
+      />
     </footer>
   );
 };

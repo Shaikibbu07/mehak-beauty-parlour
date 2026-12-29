@@ -80,6 +80,16 @@ export function isValidLocalPhone(digits: string, dialCode: string): boolean {
   return cleanDigits.length >= 6 && cleanDigits.length <= 14 && totalLen <= 15;
 }
 
+export function isValidStoredPhone(storedPhone: string): boolean {
+  const trimmed = (storedPhone || '').trim();
+  if (!trimmed) return false;
+  const numericOnly = trimmed.replace(/\D/g, '');
+  if (trimmed.startsWith('+')) {
+    return numericOnly.length >= 8 && numericOnly.length <= 15;
+  }
+  return numericOnly.length === 10;
+}
+
 export function formatDisplayPhone(storedPhone: string): string {
   const trimmed = (storedPhone || '').trim();
   if (!trimmed) return '';

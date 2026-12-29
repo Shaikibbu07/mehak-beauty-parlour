@@ -16,14 +16,17 @@ import { BRIDAL_PRE_PLANS } from '../data/parlourData';
 export const BridalPage: React.FC = () => {
   const { services, reviews, bookSingleService, requestBooking, navigate } = useParlour();
 
+  const todayIso = useMemo(() => new Date().toLocaleDateString('en-CA'), []);
+
   const defaultWedding = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + 60);
-    return d.toISOString().slice(0, 10);
+    return d.toLocaleDateString('en-CA');
   }, []);
 
   const [weddingDate, setWeddingDate] = useState(defaultWedding);
   const [countdownType, setCountdownType] = useState<30 | 60 | 90>(60);
+  const isPastWeddingDate = Boolean(weddingDate && weddingDate < todayIso);
 
   const bridalServices = services.filter(
     (s) => s.category === 'Bridal Packages' || s.category === 'Makeup'
@@ -34,6 +37,7 @@ export const BridalPage: React.FC = () => {
 
   // Generate dated pre-bridal countdown milestones
   const countdownSchedule = useMemo(() => {
+    if (!weddingDate || weddingDate < todayIso) return [];
     const base = new Date(weddingDate);
     if (Number.isNaN(base.getTime())) return [];
 
@@ -84,7 +88,7 @@ export const BridalPage: React.FC = () => {
       ...st,
       dateLabel: offsetDate(st.daysBefore),
     }));
-  }, [weddingDate, countdownType]);
+  }, [weddingDate, countdownType, todayIso]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-16 px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
@@ -232,15 +236,23 @@ export const BridalPage: React.FC = () => {
 
             <div className="mt-6 space-y-4">
               <div>
-                <label className="text-xs font-semibold text-[#EFE4DA]">
+                <label htmlFor="bridal-wedding-date" className="text-xs font-semibold text-[#EFE4DA]">
                   Wedding Date
                 </label>
                 <input
+                  id="bridal-wedding-date"
                   type="date"
+                  min={todayIso}
                   value={weddingDate}
                   onChange={(e) => setWeddingDate(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none"
                 />
+                {isPastWeddingDate && (
+                  <p className="mt-1.5 text-xs font-semibold text-amber-300">
+                    Please pick today or an upcoming wedding date to generate your
+                    pre-bridal schedule.
+                  </p>
+                )}
               </div>
 
               <div>

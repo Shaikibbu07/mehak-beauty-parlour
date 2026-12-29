@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
-import { formatDisplayPhone, isValidLocalPhone } from '../utils/phone';
+import { verifyOwnerCredentials, verifyOwnerPhone } from '../utils/auth';
+import { formatDisplayPhone, isValidStoredPhone } from '../utils/phone';
 import { WhatsAppLineIcon } from './BrandIcons';
 import { PhoneNumberInput } from './PhoneNumberInput';
 
@@ -34,7 +35,6 @@ export const CustomerAuthModal: React.FC = () => {
   const [error, setError] = useState('');
 
   const cleanDigits = phone.trim();
-  const isOwnerPhone = cleanDigits === PARLOUR_INFO.ownerPhone;
   const existingCustomer = wallets.find((w) => w.phone === cleanDigits);
   const formattedPhone = formatDisplayPhone(cleanDigits);
 
@@ -56,28 +56,29 @@ export const CustomerAuthModal: React.FC = () => {
     logNotification(
       'WhatsApp',
       formattedPhone,
-      `Verification OTP ${code} sent for Mehak Beauty Parlour login.`
+      `Preview check-in code ${code} generated for ${formattedPhone}.`
     );
-    showToast(`Mehak SMS/WhatsApp OTP for ${formattedPhone}: ${code}`, 12000);
+    showToast(`Preview Check-In Code for ${formattedPhone}: ${code}`, 12000);
   };
 
-  const handleContinue = (e: React.FormEvent) => {
+  const handleContinue = async (e: React.FormEvent) => {
     e.preventDefault();
-    const numericOnly = cleanDigits.replace(/\D/g, '');
-    const isPhoneValid = cleanDigits.startsWith('+')
-      ? numericOnly.length >= 8 && numericOnly.length <= 15
-      : isValidLocalPhone(numericOnly, '+91');
-
-    if (!isPhoneValid) {
+    if (!cleanDigits) {
+      setError('Please enter your mobile number first.');
+      return;
+    }
+    if (!isValidStoredPhone(cleanDigits)) {
       setError('Please enter a valid mobile number with country code.');
       return;
     }
-    if (!isOwnerPhone && !existingCustomer && !name.trim()) {
+    const ownerMatch = await verifyOwnerPhone(cleanDigits);
+    if (!ownerMatch && !existingCustomer && !name.trim()) {
       setError('Please enter your full name to create your account.');
       return;
     }
     setError('');
-    if (isOwnerPhone) {
+    if (ownerMatch) {
+      setGeneratedOtp('');
       setOtpInput('');
       setStep('verify');
       return;
@@ -96,24 +97,25 @@ export const CustomerAuthModal: React.FC = () => {
     setError('');
   };
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     const entered = otpInput.trim();
-    if (isOwnerPhone) {
-      if (entered !== PARLOUR_INFO.ownerPin) {
-        setError('Incorrect Owner PIN. Please try again.');
-        return;
-      }
-      loginOwnerWithPhone(cleanDigits);
+    if (entered.length !== 4) {
+      setError('Please enter the 4-digit verification code.');
+      return;
+    }
+    const ownerValid = await verifyOwnerCredentials(cleanDigits, entered);
+    if (ownerValid) {
+      await loginOwnerWithPhone(cleanDigits, true);
       resetAndClose();
       return;
     }
 
     if (!generatedOtp || entered !== generatedOtp) {
-      setError('Invalid verification code. Please check the 4-digit OTP.');
+      setError('Invalid verification code. Please check your 4-digit code.');
       return;
     }
-    loginCustomerWithPhone(cleanDigits, name);
+    await loginCustomerWithPhone(cleanDigits, name);
     resetAndClose();
   };
 
@@ -132,39 +134,33 @@ export const CustomerAuthModal: React.FC = () => {
         </button>
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3 py-1 text-xs font-bold text-[#681026]">
-          {step === 'verify' && isOwnerPhone ? (
-            <Lock className="h-3.5 w-3.5 text-[#C29140]" />
-          ) : (
-            <Phone className="h-3.5 w-3.5 text-[#C29140]" />
-          )}
+          <Phone className="h-3.5 w-3.5 text-[#C29140]" />
           {authPromptReason === 'booking'
             ? 'Warm Welcome · Reserve Your Visit'
-            : step === 'verify' && isOwnerPhone
-            ? 'Owner Verification'
+            : step === 'verify'
+            ? 'Studio Verification'
             : 'Customer Account Login'}
         </span>
 
         <h2 className="mt-2 font-display text-3xl font-bold text-[#681026]">
           {step === 'verify'
-            ? isOwnerPhone
-              ? 'Enter Owner Security PIN'
-              : 'Verify 4-Digit OTP'
+            ? 'Verify 4-Digit Code'
             : authPromptReason === 'booking'
             ? 'Quick Check-In for Your Appointment'
             : 'Sign In With Mobile Number'}
         </h2>
         <p className="mt-1 text-xs text-[#6B5E5A]">
           {step === 'verify'
-            ? isOwnerPhone
-              ? `Enter the 4-digit Owner Security PIN for ${formattedPhone}.`
-              : `Enter the 4-digit verification code sent to ${formattedPhone}.`
+            ? generatedOtp
+              ? `Preview check-in code (${generatedOtp}) generated locally for ${formattedPhone}.`
+              : `Enter your 4-digit security code for ${formattedPhone}.`
             : authPromptReason === 'booking'
             ? 'Please share your mobile number from any country so we can save your slot and send confirmation kindly on WhatsApp.'
             : 'Sign in with your mobile number (India & all countries supported) to view bookings, wallet & rewards.'}
         </p>
 
         {step === 'phone' ? (
-          <form onSubmit={handleContinue} className="mt-5 space-y-3.5">
+          <form noValidate onSubmit={handleContinue} className="mt-5 space-y-3.5">
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#681026]">
                 Country &amp; Mobile Number *
@@ -178,20 +174,12 @@ export const CustomerAuthModal: React.FC = () => {
               />
             </div>
 
-            {isOwnerPhone && (
-              <div className="flex items-center gap-2 rounded-xl border border-[#E3B86B] bg-[#FDF2F4] px-3 py-2 text-xs font-semibold text-[#681026]">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-[#C29140]" />
-                Owner account recognized — PIN required on next step
-              </div>
-            )}
-
-            {!isOwnerPhone && !existingCustomer && cleanDigits.replace(/\D/g, '').length >= 7 && (
+            {!existingCustomer && cleanDigits.replace(/\D/g, '').length >= 7 && (
               <div>
                 <label className="text-xs font-semibold text-[#681026]">
                   Full Name *
                 </label>
                 <input
-                  required
                   type="text"
                   value={name}
                   onChange={(e) => {
@@ -204,7 +192,7 @@ export const CustomerAuthModal: React.FC = () => {
               </div>
             )}
 
-            {!isOwnerPhone && existingCustomer && (
+            {existingCustomer && (
               <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 Welcome back, {existingCustomer.customerName}
@@ -217,7 +205,7 @@ export const CustomerAuthModal: React.FC = () => {
               type="submit"
               className="w-full rounded-full bg-[#681026] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C]"
             >
-              {isOwnerPhone ? 'Continue to Owner PIN' : 'Send Verification OTP'}
+              Continue
             </button>
 
             <a
@@ -233,15 +221,15 @@ export const CustomerAuthModal: React.FC = () => {
             </a>
           </form>
         ) : (
-          <form onSubmit={handleVerify} className="mt-5 space-y-4">
+          <form noValidate onSubmit={handleVerify} className="mt-5 space-y-4">
             <div>
               <label className="text-xs font-semibold text-[#681026]">
-                {isOwnerPhone ? '4-Digit Owner PIN' : 'Enter 4-Digit OTP'}
+                Enter 4-Digit Verification Code
               </label>
               <input
                 required
                 autoFocus
-                type={isOwnerPhone ? 'password' : 'text'}
+                type={generatedOtp ? 'text' : 'password'}
                 inputMode="numeric"
                 maxLength={4}
                 value={otpInput}
@@ -272,11 +260,11 @@ export const CustomerAuthModal: React.FC = () => {
                 type="submit"
                 className="flex-1 rounded-full bg-[#681026] py-3 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C]"
               >
-                {isOwnerPhone ? 'Unlock Owner Portal' : 'Verify & Sign In'}
+                Verify &amp; Sign In
               </button>
             </div>
 
-            {!isOwnerPhone && (
+            {generatedOtp && (
               <div className="flex items-center justify-between border-t border-[#F3EDE8] pt-3 text-xs">
                 <span className="text-[#6B5E5A]">Didn’t receive code?</span>
                 <button
@@ -288,7 +276,7 @@ export const CustomerAuthModal: React.FC = () => {
                   <RotateCcw className="h-3 w-3" />
                   {resendSeconds > 0
                     ? `Resend in ${resendSeconds}s`
-                    : 'Resend OTP'}
+                    : 'Resend Code'}
                 </button>
               </div>
             )}

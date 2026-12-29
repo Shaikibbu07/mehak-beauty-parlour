@@ -39,26 +39,28 @@ export const RotatingBridalShowcase: React.FC<RotatingBridalShowcaseProps> = ({
       onMouseLeave={() => setPaused(false)}
       className="group relative overflow-hidden rounded-3xl border border-[#EFE4DA] bg-white p-2 shadow-sm"
     >
-      <div className={`relative w-full overflow-hidden rounded-2xl bg-[#F8F1EA] ${heightClass}`}>
-        <AnimatePresence mode="wait">
+      <div className={`relative w-full overflow-hidden rounded-2xl bg-[#2E0914] ${heightClass}`}>
+        <AnimatePresence initial={false}>
           <motion.img
             key={current.id}
             src={current.image}
             alt={current.title}
-            initial={{ opacity: 0.25, scale: 1.03 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0.25 }}
-            transition={{ duration: 0.55 }}
-            className="h-full w-full object-cover object-top"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="absolute inset-0 h-full w-full object-cover object-top"
           />
         </AnimatePresence>
 
-        {/* Subtle gradient & caption */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-4 pt-12 text-white">
+        {/* Subtle gradient & caption with right clearance so dots never overlap text */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 pt-12 pr-28 text-white sm:pr-36">
           <p className="font-display text-lg font-bold leading-tight sm:text-xl">
             {current.title}
           </p>
-          <p className="mt-0.5 text-[11px] text-white/85">{current.subtitle}</p>
+          <p className="mt-0.5 line-clamp-2 text-[11px] text-white/85">
+            {current.subtitle}
+          </p>
         </div>
 
         {/* Left / Right arrows */}
@@ -85,7 +87,7 @@ export const RotatingBridalShowcase: React.FC<RotatingBridalShowcaseProps> = ({
 
         {/* Dots */}
         {bridalSlides.length > 1 && (
-          <div className="absolute right-4 bottom-4 flex items-center gap-1.5">
+          <div className="absolute right-3 bottom-3.5 flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1.5 backdrop-blur-xs">
             {bridalSlides.map((s, idx) => (
               <button
                 key={s.id}
@@ -94,7 +96,7 @@ export const RotatingBridalShowcase: React.FC<RotatingBridalShowcaseProps> = ({
                 aria-label={`View bridal look ${idx + 1}`}
                 className={`h-1.5 rounded-full transition-all ${
                   idx === safeIndex
-                    ? 'w-5 bg-[#E3B86B]'
+                    ? 'w-4 bg-[#E3B86B]'
                     : 'w-1.5 bg-white/60 hover:bg-white'
                 }`}
               />

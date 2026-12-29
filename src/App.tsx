@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowLeft, CheckCircle2, Home } from 'lucide-react';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { Footer } from './components/Footer';
@@ -157,10 +157,10 @@ const AppShell: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPage}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <Suspense fallback={<PageLoader />}>{renderPage()}</Suspense>
           </motion.div>
@@ -191,8 +191,10 @@ const AppShell: React.FC = () => {
 
 export default function App() {
   return (
-    <ParlourProvider>
-      <AppShell />
-    </ParlourProvider>
+    <MotionConfig reducedMotion="user">
+      <ParlourProvider>
+        <AppShell />
+      </ParlourProvider>
+    </MotionConfig>
   );
 }

@@ -26,6 +26,7 @@ import {
 import { useParlour } from '../context/ParlourContext';
 import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { PARLOUR_INFO, SERVICE_CATEGORIES } from '../data/parlourData';
+import { verifyOwnerCredentials } from '../utils/auth';
 import { OwnerOfferPost } from '../types';
 
 type AdminTab =
@@ -85,18 +86,18 @@ export const AdminDashboardPage: React.FC = () => {
   const [newSlideTitle, setNewSlideTitle] = useState('');
   const [newSlideSubtitle, setNewSlideSubtitle] = useState('Royal HD Bridal Look by MD Fatimah');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const digits = ownerPhone.replace(/\D/g, '').slice(-10);
-    if (digits !== PARLOUR_INFO.ownerPhone) {
-      setPinError('Unrecognized Owner mobile number.');
+    const ok = await verifyOwnerCredentials(ownerPhone, pin);
+    if (!ok) {
+      setPinError('Invalid portal credentials. Please check your mobile number and security PIN.');
       return;
     }
-    if (pin.trim() === PARLOUR_INFO.ownerPin) {
-      loginOwnerWithPhone(digits);
+    const unlocked = await loginOwnerWithPhone(ownerPhone, true);
+    if (unlocked) {
       setPinError('');
     } else {
-      setPinError('Incorrect Owner Security PIN.');
+      setPinError('Invalid portal credentials. Please check your mobile number and security PIN.');
     }
   };
 

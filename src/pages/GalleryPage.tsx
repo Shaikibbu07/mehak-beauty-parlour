@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Camera, CheckCircle2, Sparkles, X } from 'lucide-react';
 import { GALLERY_ITEMS } from '../data/parlourData';
 import { GalleryItem } from '../types';
@@ -16,6 +16,15 @@ const CATEGORIES: ('All' | GalleryItem['category'])[] = [
 export const GalleryPage: React.FC = () => {
   const [filter, setFilter] = useState<'All' | GalleryItem['category']>('All');
   const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightbox]);
 
   const items =
     filter === 'All'
@@ -97,6 +106,9 @@ export const GalleryPage: React.FC = () => {
       {/* Lightbox */}
       {lightbox && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightbox.title}
           onClick={() => setLightbox(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
         >

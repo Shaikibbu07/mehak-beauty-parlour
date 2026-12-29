@@ -18,6 +18,7 @@ import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
 import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { PhoneNumberInput } from '../components/PhoneNumberInput';
+import { isValidStoredPhone } from '../utils/phone';
 import { Appointment } from '../types';
 
 const TIME_SLOTS = [
@@ -67,13 +68,16 @@ export const BookPage: React.FC = () => {
     navigate,
   } = useParlour();
 
+  const todayIso = useMemo(() => new Date().toLocaleDateString('en-CA'), []);
+
   const tomorrow = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10);
+    return d.toLocaleDateString('en-CA');
   }, []);
 
   const [date, setDate] = useState(tomorrow);
+  const [formError, setFormError] = useState('');
   const [timeSlot, setTimeSlot] = useState('11:30 AM');
   const [customerName, setCustomerName] = useState(
     loggedInCustomerWallet?.customerName || ''
@@ -155,17 +159,39 @@ export const BookPage: React.FC = () => {
   const walletCap = hasBridalOrDiscounted
     ? Math.floor(finalTotal * 0.5)
     : finalTotal;
+  const nonBridalOver10Km =
+    bookingMode === 'At Home' &&
+    distanceBand === '10+ km' &&
+    !hasBridalOrDiscounted;
+  const upiAdvanceAmount = Math.round(finalTotal * 0.4);
 
   const handleConfirm = (e: React.FormEvent, asWaitlist = false) => {
     e.preventDefault();
-    if (
-      bookingServices.length === 0 ||
-      !customerName.trim() ||
-      !phone.trim() ||
-      (!asWaitlist && (parlourOnlyConflicts.length > 0 || homeBelowMin))
-    ) {
+    if (bookingServices.length === 0) {
+      setFormError('Please select at least one service to book.');
       return;
     }
+    if (!date || date < todayIso) {
+      setFormError('Please choose today or an upcoming appointment date.');
+      return;
+    }
+    if (bookingMode === 'At Home' && !homeAddress.trim()) {
+      setFormError('Please enter your full house / flat address for home service.');
+      return;
+    }
+    if (!customerName.trim()) {
+      setFormError('Please enter your full name.');
+      return;
+    }
+    if (!isValidStoredPhone(phone)) {
+      setFormError('Please enter a valid 10-digit or international mobile number.');
+      return;
+    }
+    if (!asWaitlist && (parlourOnlyConflicts.length > 0 || homeBelowMin || nonBridalOver10Km)) {
+      setFormError('Please resolve the service/distance notice above before confirming.');
+      return;
+    }
+    setFormError('');
 
     const effectivePayment: Appointment['paymentMethod'] =
       hasBridalOrDiscounted && paymentMethod === 'Wallet Balance'
@@ -176,7 +202,7 @@ export const BookPage: React.FC = () => {
       effectivePayment === 'Wallet Balance' || effectivePayment === 'Split Wallet + UPI'
         ? Math.min(walletCap, loggedInCustomerWallet?.balance || 0)
         : effectivePayment === 'UPI Advance'
-        ? Math.round(finalTotal * 0.4) // 40% home/bridal advance
+        ? upiAdvanceAmount
         : 0;
 
     const created = createAppointment(
@@ -406,7 +432,7 @@ export const BookPage: React.FC = () => {
         </button>
       </div>
 
-      <form onSubmit={(e) => handleConfirm(e, false)} className="grid gap-8 lg:grid-cols-12">
+      <form noValidate onSubmit={(e) => handleConfirm(e, false)} className="grid gap-8 lg:grid-cols-12">
         {/* Left 7 cols */}
         <div className="space-y-6 lg:col-span-7">
           {/* 1. Services */}
@@ -418,7 +444,7 @@ export const BookPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('services')}
-                className="text-xs font-semibold text-[#681026] hover:underline"
+                className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#681026] hover:underline"
               >
                 + Full Price List
               </button>
@@ -522,8 +548,12 @@ export const BookPage: React.FC = () => {
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="text-xs font-semibold">Service Area *</label>
+                  <label htmlFor="book-home-area" className="text-xs font-semibold">
+                    Service Area *
+                  </label>
                   <select
+                    id="book-home-area"
+                    aria-label="Home service area"
                     value={areaName}
                     onChange={(e) => setAreaName(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
@@ -536,16 +566,19 @@ export const BookPage: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold">
+                  <label htmlFor="book-distance-band" className="text-xs font-semibold">
                     Distance from MG Road Studio
                   </label>
                   <select
+                    id="book-distance-band"
+                    aria-label="Distance from MG Road studio"
                     value={distanceBand}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       setDistanceBand(
                         e.target.value as NonNullable<Appointment['distanceBand']>
-                      )
-                    }
+                      );
+                      setFormError('');
+                    }}
                     className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
                   >
                     {DISTANCE_OPTIONS.map((opt) => (
@@ -556,6 +589,16 @@ export const BookPage: React.FC = () => {
                   </select>
                 </div>
               </div>
+              {nonBridalOver10Km && (
+                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    Distances above 10 km are reserved for{' '}
+                    <strong>Bridal or Group Packages</strong>. Please add a Bridal
+                    / Engagement package or choose a 0–10 km zone.
+                  </span>
+                </div>
+              )}
               <div>
                 <label className="text-xs font-semibold">
                   Full House / Flat Address *
@@ -599,8 +642,12 @@ export const BookPage: React.FC = () => {
                   id="book-date"
                   required
                   type="date"
+                  min={todayIso}
                   value={date}
-                  onChange={(e) => setDate(e.target.value)}
+                  onChange={(e) => {
+                    setDate(e.target.value);
+                    setFormError('');
+                  }}
                   className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
                 />
               </div>
@@ -814,7 +861,7 @@ export const BookPage: React.FC = () => {
                     },
                     {
                       id: 'UPI Advance',
-                      desc: 'Pay 40% advance now to lock priority/home slot',
+                      desc: `Pay 40% advance (₹${upiAdvanceAmount.toLocaleString('en-IN')}) now; ₹${Math.max(0, finalTotal - upiAdvanceAmount).toLocaleString('en-IN')} on visit`,
                     },
                   ] as const
                 ).map((opt) => (
@@ -842,6 +889,28 @@ export const BookPage: React.FC = () => {
               </div>
             </div>
 
+            {paymentMethod === 'UPI Advance' && finalTotal > 0 && (
+              <div className="mt-3 rounded-xl border border-[#EFE4DA] bg-[#FDF9F4] p-3 text-xs text-[#681026]">
+                <div className="flex justify-between font-bold">
+                  <span>40% UPI Advance Now</span>
+                  <span>₹{upiAdvanceAmount.toLocaleString('en-IN')}</span>
+                </div>
+                <div className="mt-1 flex justify-between text-[11px] text-[#6B5E5A]">
+                  <span>Remaining Balance on Visit</span>
+                  <span>
+                    ₹{Math.max(0, finalTotal - upiAdvanceAmount).toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {formError && (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
+
             {isChosenSlotTaken ? (
               <button
                 type="button"
@@ -857,7 +926,8 @@ export const BookPage: React.FC = () => {
                 disabled={
                   bookingServices.length === 0 ||
                   parlourOnlyConflicts.length > 0 ||
-                  homeBelowMin
+                  homeBelowMin ||
+                  nonBridalOver10Km
                 }
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#681026] py-3.5 text-xs font-bold text-white transition hover:bg-[#4E0B1C] disabled:cursor-not-allowed disabled:opacity-50"
               >

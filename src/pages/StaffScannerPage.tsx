@@ -14,6 +14,7 @@ import {
 import { DigitalWalletCard } from '../components/DigitalWalletCard';
 import { useParlour } from '../context/ParlourContext';
 import { HOME_KIT_CHECKLIST } from '../data/parlourData';
+import { verifyStaffPin } from '../utils/auth';
 import { HomeVisitStatus } from '../types';
 
 const HOME_FLOW: HomeVisitStatus[] = [
@@ -102,10 +103,12 @@ export const StaffScannerPage: React.FC = () => {
           </p>
 
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (staffPin.trim() === '2222') {
+              const ok = await verifyStaffPin(staffPin);
+              if (ok) {
                 setStaffUnlocked(true);
+                setStaffPin('');
                 setStaffPinError('');
               } else {
                 setStaffPinError('Incorrect Staff PIN. Please verify with owner.');
@@ -182,18 +185,20 @@ export const StaffScannerPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            value={loggedInStaffName}
-            onChange={(e) => setLoggedInStaffName(e.target.value)}
-            className="rounded-full border border-[#EFE4DA] bg-white px-4 py-2 text-xs font-bold text-[#681026]"
-            aria-label="Select logged in staff member"
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE4DA] bg-white px-4 py-2 text-xs font-bold text-[#681026]">
+            <UserCheck className="h-3.5 w-3.5 text-[#C29140]" />
+            Verified Staff: {currentStaff.name}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setStaffUnlocked(false);
+              setStaffPin('');
+            }}
+            className="rounded-full border border-[#D8CCC4] bg-white px-3.5 py-2 text-xs font-semibold text-[#681026] hover:border-[#681026]"
           >
-            {staffMembers.map((st) => (
-              <option key={st.id} value={st.name}>
-                Login as: {st.name}
-              </option>
-            ))}
-          </select>
+            Lock / Switch Staff
+          </button>
 
           <button
             onClick={() => toggleStaffLeave(currentStaff.id)}
@@ -369,7 +374,7 @@ export const StaffScannerPage: React.FC = () => {
                   setScanInput(e.target.value);
                   setResult(null);
                 }}
-                placeholder="e.g., MBP-WLT-2041 or 9876501122"
+                placeholder="e.g., MBP-WLT-2041 or 9000000001"
                 className="w-full rounded-xl border border-[#EFE4DA] py-2.5 pr-4 pl-10 text-sm font-medium outline-none focus:border-[#681026]"
               />
             </div>

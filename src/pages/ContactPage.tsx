@@ -10,6 +10,7 @@ import {
 import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { isValidStoredPhone } from '../utils/phone';
 import { PhoneNumberInput } from '../components/PhoneNumberInput';
 
 export const ContactPage: React.FC = () => {
@@ -19,16 +20,30 @@ export const ContactPage: React.FC = () => {
   const [topic, setTopic] = useState('Bridal Consultation');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [lastEnquiryText, setLastEnquiryText] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
-    logNotification(
-      'Owner Alert',
-      'MD Fatimah (Owner)',
-      `New Contact Enquiry (${topic}) from ${name} (${phone}): ${message}`
+    if (!name.trim()) {
+      setFormError('Please enter your name.');
+      return;
+    }
+    if (!isValidStoredPhone(phone)) {
+      setFormError('Please enter a valid 10-digit or international WhatsApp number.');
+      return;
+    }
+    setFormError('');
+    const summary = `New Contact Enquiry (${topic}) from ${name.trim()} (${phone.trim()}): ${
+      message.trim() || 'Please connect with me on WhatsApp.'
+    }`;
+    logNotification('Owner Alert', 'MD Fatimah (Owner)', summary);
+    setLastEnquiryText(
+      `Hi Mehak Beauty Parlour! Enquiry (${topic}) from ${name.trim()} (${phone.trim()}): ${
+        message.trim() || 'Please share details.'
+      }`
     );
-    showToast('Enquiry sent! We will reply on WhatsApp within 15 minutes.');
+    showToast('Enquiry saved! Tap Send on WhatsApp for instant reply.');
     setSent(true);
     setName('');
     setPhone('');
@@ -159,27 +174,43 @@ export const ContactPage: React.FC = () => {
               <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
                 <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
                 <p className="mt-3 font-display text-2xl font-bold text-emerald-900">
-                  Enquiry Received!
+                  Enquiry Saved!
                 </p>
                 <p className="mt-1 text-xs text-emerald-800">
-                  Our beauty desk will message you on WhatsApp shortly.
+                  Tap below to send your enquiry straight to MD Fatimah on WhatsApp.
                 </p>
-                <button
-                  onClick={() => setSent(false)}
-                  className="mt-4 rounded-full bg-[#681026] px-5 py-2 text-xs font-semibold text-white"
-                >
-                  Send Another Question
-                </button>
+                <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                  <a
+                    href={`https://wa.me/${PARLOUR_INFO.whatsappNumber}?text=${encodeURIComponent(
+                      lastEnquiryText
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#681026] px-5 py-2.5 text-xs font-semibold text-white"
+                  >
+                    <WhatsAppLineIcon className="h-3.5 w-3.5" />
+                    Send on WhatsApp Now
+                  </a>
+                  <button
+                    onClick={() => setSent(false)}
+                    className="rounded-full border border-[#D8CCC4] bg-white px-5 py-2.5 text-xs font-semibold text-[#681026]"
+                  >
+                    Send Another Question
+                  </button>
+                </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <form noValidate onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div>
                   <label className="text-xs font-semibold">Your Name *</label>
                   <input
                     required
                     type="text"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setFormError('');
+                    }}
                     placeholder="Enter your name"
                     className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
                   />
@@ -190,7 +221,10 @@ export const ContactPage: React.FC = () => {
                   </label>
                   <PhoneNumberInput
                     value={phone}
-                    onChange={setPhone}
+                    onChange={(val) => {
+                      setPhone(val);
+                      setFormError('');
+                    }}
                     placeholder="WhatsApp number (any country)"
                   />
                 </div>
@@ -217,6 +251,10 @@ export const ContactPage: React.FC = () => {
                     className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
                   />
                 </div>
+                {formError && (
+                  <p className="text-xs font-semibold text-rose-700">{formError}</p>
+                )}
+
                 <button
                   type="submit"
                   className="flex w-full items-center justify-center gap-2 rounded-full bg-[#681026] py-3.5 text-xs font-bold text-white hover:bg-[#4E0B1C]"

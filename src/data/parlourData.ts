@@ -27,8 +27,6 @@ export const PARLOUR_INFO = {
   googleRating: 4.9,
   googleReviewCount: 428,
   ownerName: 'MD Fatimah',
-  ownerPhone: '9014567206',
-  ownerPin: '1234',
   homeServiceAreas: ['MG Road', 'Indiranagar', 'Ulsoor', 'Richmond Town', 'Frazer Town', 'Koramangala (Bridal/Group)'],
   minHomeBooking: 999,
 };
@@ -667,9 +665,8 @@ export const STAFF_MEMBERS: StaffMember[] = [
 export const INITIAL_WALLETS: CustomerWallet[] = [
   {
     id: 'MBP-WLT-2041',
-    customerName: 'Priya Menon',
-    phone: '9876501122',
-    email: 'priya.menon@example.com',
+    customerName: 'Priya Menon (Demo)',
+    phone: '9000000001',
     balance: 2200,
     totalSpent: 6400,
     stamps: 4,
@@ -704,8 +701,8 @@ export const INITIAL_WALLETS: CustomerWallet[] = [
   },
   {
     id: 'MBP-WLT-1892',
-    customerName: 'Sneha Reddy',
-    phone: '9845012345',
+    customerName: 'Sneha Reddy (Demo)',
+    phone: '9000000002',
     balance: 1450,
     totalSpent: 12800,
     stamps: 9,
@@ -739,8 +736,8 @@ export const INITIAL_WALLETS: CustomerWallet[] = [
   },
   {
     id: 'MBP-WLT-1750',
-    customerName: 'Aisha Begum',
-    phone: '9900112233',
+    customerName: 'Aisha Begum (Demo)',
+    phone: '9000000003',
     balance: 850,
     totalSpent: 3900,
     stamps: 6,
@@ -777,8 +774,8 @@ export const INITIAL_WALLETS: CustomerWallet[] = [
 export const INITIAL_APPOINTMENTS: Appointment[] = [
   {
     id: 'APT-841',
-    customerName: 'Neha Kapoor',
-    phone: '9820112244',
+    customerName: 'Neha Kapoor (Demo)',
+    phone: '9000000004',
     bookingType: 'At Parlour',
     services: [
       { id: 'srv-fa-2', name: 'Signature Glow Facial', price: 1199, durationMins: 55 },
@@ -798,8 +795,8 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
   },
   {
     id: 'APT-842',
-    customerName: 'Priya Menon',
-    phone: '9876501122',
+    customerName: 'Priya Menon (Demo)',
+    phone: '9000000001',
     bookingType: 'At Home',
     services: [
       { id: 'srv-wx-2', name: 'Full Legs + Full Arms Rica Wax', price: 1299, durationMins: 50 },
@@ -823,8 +820,8 @@ export const INITIAL_APPOINTMENTS: Appointment[] = [
   },
   {
     id: 'APT-843',
-    customerName: 'Riya Deshmukh',
-    phone: '9765432109',
+    customerName: 'Riya Deshmukh (Demo)',
+    phone: '9000000005',
     bookingType: 'At Parlour',
     services: [
       {

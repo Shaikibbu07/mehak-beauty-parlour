@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle2, Gift, Star, X } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
@@ -11,6 +11,15 @@ export const ReviewsPage: React.FC = () => {
   const [rating, setRating] = useState(5);
   const [serviceTag, setServiceTag] = useState('Signature Glow Facial');
   const [comment, setComment] = useState('');
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,8 +114,17 @@ export const ReviewsPage: React.FC = () => {
 
       {/* Give Review Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share Your Experience"
+          onClick={() => setModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+          >
             <button
               onClick={() => setModalOpen(false)}
               className="absolute top-4 right-4 rounded-full p-1.5 text-[#6B5E5A] hover:bg-[#FDF9F4]"
@@ -154,6 +172,8 @@ export const ReviewsPage: React.FC = () => {
                     <button
                       type="button"
                       key={star}
+                      aria-label={`Rate ${star} out of 5 stars`}
+                      aria-pressed={star <= rating}
                       onClick={() => setRating(star)}
                       className="rounded-lg border border-[#EFE4DA] p-2"
                     >
