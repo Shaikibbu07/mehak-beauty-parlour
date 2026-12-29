@@ -58,7 +58,7 @@ export const AdminDashboardPage: React.FC = () => {
     showToast,
   } = useParlour();
 
-  const [ownerPhone, setOwnerPhone] = useState(PARLOUR_INFO.ownerPhone);
+  const [ownerPhone, setOwnerPhone] = useState('');
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState('');
   const [activeTab, setActiveTab] = useState<AdminTab>('appointments');
@@ -74,14 +74,14 @@ export const AdminDashboardPage: React.FC = () => {
     e.preventDefault();
     const digits = ownerPhone.replace(/\D/g, '').slice(-10);
     if (digits !== PARLOUR_INFO.ownerPhone) {
-      setPinError(`Only default Owner phone (${PARLOUR_INFO.ownerPhone}) can view all customer bookings.`);
+      setPinError('Unrecognized Owner mobile number.');
       return;
     }
     if (pin.trim() === PARLOUR_INFO.ownerPin) {
       loginOwnerWithPhone(digits);
       setPinError('');
     } else {
-      setPinError('Incorrect OTP / PIN. Demo Owner OTP is 1234.');
+      setPinError('Incorrect Owner Security PIN.');
     }
   };
 
@@ -93,34 +93,46 @@ export const AdminDashboardPage: React.FC = () => {
             <Lock className="h-7 w-7" />
           </div>
           <h1 className="mt-4 font-display text-3xl font-bold text-[#681026]">
-            Owner Login ({PARLOUR_INFO.ownerPhone})
+            Owner Portal Sign In
           </h1>
           <p className="mt-1 text-xs text-[#6B5E5A]">
-            Only <strong>{PARLOUR_INFO.ownerName}</strong> ({PARLOUR_INFO.ownerPhone}) can see how many customers booked, wallet totals &amp; reports.
+            Restricted to <strong>{PARLOUR_INFO.ownerName}</strong> — view
+            customer bookings, wallet totals &amp; reports.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-3 text-left">
             <div>
               <label className="text-xs font-semibold text-[#681026]">
-                Owner Mobile Number (Default: {PARLOUR_INFO.ownerPhone})
+                Registered Owner Mobile Number
               </label>
               <input
                 required
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 value={ownerPhone}
-                onChange={(e) => setOwnerPhone(e.target.value)}
-                placeholder={PARLOUR_INFO.ownerPhone}
+                onChange={(e) => {
+                  setOwnerPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                  setPinError('');
+                }}
+                placeholder="Enter 10-digit owner mobile"
                 className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-4 py-2.5 text-sm font-semibold outline-none focus:border-[#681026]"
               />
             </div>
             <div>
               <label className="text-xs font-semibold text-[#681026]">
-                Owner OTP / PIN (Demo: 1234)
+                Owner Security PIN
               </label>
               <input
+                required
                 type="password"
+                inputMode="numeric"
+                maxLength={4}
                 value={pin}
-                onChange={(e) => setPin(e.target.value)}
+                onChange={(e) => {
+                  setPin(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setPinError('');
+                }}
                 placeholder="••••"
                 className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-4 py-3 text-center text-lg tracking-widest outline-none focus:border-[#681026]"
               />
@@ -130,18 +142,7 @@ export const AdminDashboardPage: React.FC = () => {
               type="submit"
               className="w-full rounded-full bg-[#681026] py-3 text-sm font-bold text-white hover:bg-[#4E0B1C]"
             >
-              Unlock Owner Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setOwnerPhone(PARLOUR_INFO.ownerPhone);
-                setPin('1234');
-                loginOwnerWithPhone(PARLOUR_INFO.ownerPhone);
-              }}
-              className="w-full rounded-full border border-[#EFE4DA] py-2.5 text-xs font-semibold text-[#681026] hover:bg-[#FDF9F4]"
-            >
-              Quick Owner Unlock ({PARLOUR_INFO.ownerPhone})
+              Sign In to Owner Dashboard
             </button>
           </form>
 

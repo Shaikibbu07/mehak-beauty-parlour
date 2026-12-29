@@ -196,7 +196,7 @@ interface ParlourContextValue {
 
   // Toast
   toast: string | null;
-  showToast: (msg: string) => void;
+  showToast: (msg: string, durationMs?: number) => void;
 }
 
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
@@ -348,11 +348,11 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     isOwnerLoggedIn,
   ]);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, durationMs = 3800) => {
     setToast(msg);
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 3800);
+    }, durationMs);
   };
 
   const navigate = (page: PageId) => {

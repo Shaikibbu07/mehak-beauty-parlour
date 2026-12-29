@@ -108,7 +108,7 @@ export const StaffScannerPage: React.FC = () => {
                 setStaffUnlocked(true);
                 setStaffPinError('');
               } else {
-                setStaffPinError('Incorrect Staff PIN. Demo Staff PIN is 2222.');
+                setStaffPinError('Incorrect Staff PIN. Please verify with owner.');
               }
             }}
             className="mt-6 space-y-3 text-left"
@@ -128,13 +128,19 @@ export const StaffScannerPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="text-xs font-semibold">
-                Staff PIN (Demo PIN: 2222)
+              <label className="text-xs font-semibold text-[#681026]">
+                Staff Security PIN
               </label>
               <input
+                required
                 type="password"
+                inputMode="numeric"
+                maxLength={4}
                 value={staffPin}
-                onChange={(e) => setStaffPin(e.target.value)}
+                onChange={(e) => {
+                  setStaffPin(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setStaffPinError('');
+                }}
                 placeholder="••••"
                 className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-4 py-2.5 text-center text-lg tracking-widest outline-none focus:border-[#681026]"
               />
