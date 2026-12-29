@@ -53,6 +53,23 @@ export interface WalletPack {
   perks: string[];
 }
 
+export interface WalletTopupRequest {
+  id: string;
+  customerName: string;
+  phone: string;
+  packId: string;
+  packName: string;
+  payAmount: number;
+  creditAmount: number;
+  expiryMonths: number;
+  paymentMode: string;
+  utrRef?: string;
+  birthdayMonth?: string;
+  status: 'Pending Verification' | 'Approved' | 'Rejected';
+  createdAt: string;
+  reviewedAt?: string;
+}
+
 export interface WalletTransaction {
   id: string;
   date: string;

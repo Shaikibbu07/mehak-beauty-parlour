@@ -16,10 +16,11 @@ import {
 import { DigitalWalletCard } from '../components/DigitalWalletCard';
 import { PageQuote } from '../components/BeautyQuoteBanner';
 import { useParlour } from '../context/ParlourContext';
-import { WALLET_PACKS } from '../data/parlourData';
+import { PARLOUR_INFO, WALLET_PACKS } from '../data/parlourData';
 import { formatDisplayPhone, isValidStoredPhone } from '../utils/phone';
 import { PhoneNumberInput } from '../components/PhoneNumberInput';
-import { WalletPack } from '../types';
+import { WhatsAppLineIcon } from '../components/BrandIcons';
+import { WalletPack, WalletTopupRequest } from '../types';
 
 const SCRATCH_PRIZES = [
   'Free Eyebrow Threading on Next Visit',
@@ -32,13 +33,13 @@ export const WalletPage: React.FC = () => {
   const {
     loggedInCustomerWallet,
     openCustomerAuthModal,
-    purchaseWalletPack,
+    walletRequests,
+    createWalletTopupRequest,
     addFamilyMemberToWallet,
     applyReferralBonus,
     revealScratchCard,
     toggleWhatsappOptIn,
     offers,
-    showToast,
   } = useParlour();
 
   const [selectedPack, setSelectedPack] = useState<WalletPack | null>(null);
@@ -49,10 +50,16 @@ export const WalletPage: React.FC = () => {
     'UPI / GPay / PhonePe' | 'Debit / Credit Card' | 'Counter QR'
   >('UPI / GPay / PhonePe');
 
+  const [utrRef, setUtrRef] = useState('');
+  const [submittedRequest, setSubmittedRequest] = useState<WalletTopupRequest | null>(null);
   const [newFamilyMember, setNewFamilyMember] = useState('');
   const [friendReferralName, setFriendReferralName] = useState('');
   const [scratched, setScratched] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
+
+  const myWalletRequests = loggedInCustomerWallet
+    ? walletRequests.filter((r) => r.phone === loggedInCustomerWallet.phone)
+    : [];
 
   useEffect(() => {
     if (!selectedPack) return;
@@ -78,19 +85,19 @@ export const WalletPage: React.FC = () => {
       return;
     }
     setCheckoutError('');
-    purchaseWalletPack({
+    const req = createWalletTopupRequest({
       customerName,
       phone,
       pack: selectedPack,
       paymentMode,
+      utrRef,
       birthdayMonth,
     });
-    showToast(
-      `Wallet Super Card preview activated! ₹${selectedPack.creditAmount.toLocaleString('en-IN')} ready.`
-    );
+    setSubmittedRequest(req);
     setSelectedPack(null);
     setCustomerName('');
     setPhone('');
+    setUtrRef('');
   };
 
   const handleScratch = () => {
@@ -265,6 +272,77 @@ export const WalletPage: React.FC = () => {
           })}
         </div>
       </section>
+
+      {/* Pending Payment Requests (Never credited until verified!) */}
+      {(submittedRequest || myWalletRequests.length > 0) && (
+        <section className="rounded-3xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-[11px] font-bold tracking-wider text-amber-800 uppercase">
+                Payment Verification Status
+              </p>
+              <h3 className="mt-1 font-display text-2xl font-bold text-[#681026]">
+                {submittedRequest
+                  ? `Request ${submittedRequest.id} — Pending Payment Verification`
+                  : 'Your Wallet Top-Up Requests'}
+              </h3>
+              <p className="mt-1 text-xs text-amber-900">
+                No money is added to your wallet until your UPI/Card/Counter
+                payment is verified by Owner MD Fatimah (or live payment
+                gateway).
+              </p>
+            </div>
+            {submittedRequest && (
+              <a
+                href={`https://wa.me/${PARLOUR_INFO.whatsappNumber}?text=${encodeURIComponent(
+                  `Hi MD Fatimah! I submitted Wallet Payment Request ${submittedRequest.id} for ${submittedRequest.packName} (Pay ₹${submittedRequest.payAmount} → Credit ₹${submittedRequest.creditAmount})${
+                    submittedRequest.utrRef
+                      ? `. UPI UTR: ${submittedRequest.utrRef}`
+                      : '. Sending payment screenshot now.'
+                  }`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#681026] px-5 py-2.5 text-xs font-bold text-white"
+              >
+                <WhatsAppLineIcon className="h-4 w-4 text-[#E3B86B]" />
+                Send Payment Proof on WhatsApp
+              </a>
+            )}
+          </div>
+          {myWalletRequests.length > 0 && (
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {myWalletRequests.slice(0, 4).map((req) => (
+                <div
+                  key={req.id}
+                  className="flex items-center justify-between rounded-2xl border border-amber-200 bg-white px-4 py-3 text-xs"
+                >
+                  <div>
+                    <p className="font-bold text-[#681026]">
+                      {req.packName} · ₹{req.creditAmount.toLocaleString('en-IN')}
+                    </p>
+                    <p className="text-[11px] text-[#6B5E5A]">
+                      {req.id} · Pay ₹{req.payAmount.toLocaleString('en-IN')}
+                      {req.utrRef ? ` · UTR: ${req.utrRef}` : ''}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                      req.status === 'Approved'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : req.status === 'Rejected'
+                        ? 'bg-rose-100 text-rose-800'
+                        : 'bg-amber-100 text-amber-900'
+                    }`}
+                  >
+                    {req.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* 4 Steps */}
       <section className="rounded-3xl border border-[#EFE4DA] bg-white p-6 sm:p-10">
@@ -621,21 +699,36 @@ export const WalletPage: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label htmlFor="wallet-utr-ref" className="text-xs font-medium text-[#681026]">
+                  UPI UTR / Payment Reference (Optional after paying)
+                </label>
+                <input
+                  id="wallet-utr-ref"
+                  type="text"
+                  value={utrRef}
+                  onChange={(e) => setUtrRef(e.target.value)}
+                  placeholder="e.g., 12-digit UPI transaction reference"
+                  className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3.5 py-2.5 text-sm outline-none focus:border-[#681026]"
+                />
+              </div>
+
               {checkoutError && (
                 <p className="text-xs font-semibold text-rose-700">{checkoutError}</p>
               )}
 
-              <p className="rounded-xl bg-[#FDF9F4] px-3 py-2 text-[11px] text-[#6B5E5A]">
-                Preview checkout: activates your digital Wallet Super Card pass
-                immediately for studio &amp; home use (UPI/Card settled at
-                counter or WhatsApp link).
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                <strong>No free auto-credit:</strong> Pay via UPI ({PARLOUR_INFO.phone})
+                or at our counter. Your ₹{selectedPack.creditAmount.toLocaleString('en-IN')}{' '}
+                credit is added <strong>only after payment verification</strong> by
+                Owner MD Fatimah.
               </p>
 
               <button
                 type="submit"
                 className="mt-2 w-full rounded-full bg-[#681026] py-3.5 text-xs font-bold text-white hover:bg-[#4E0B1C]"
               >
-                Activate Wallet Super Card
+                Submit Payment Request (Pending Verification)
               </button>
             </form>
           </div>

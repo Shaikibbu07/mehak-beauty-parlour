@@ -31,8 +31,12 @@ export const CustomerAuthModal: React.FC = () => {
   const [name, setName] = useState('');
   const [otpInput, setOtpInput] = useState('');
   const [generatedOtp, setGeneratedOtp] = useState('');
+  const [liveOtpMode, setLiveOtpMode] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
   const [error, setError] = useState('');
+
+  const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
   const cleanDigits = phone.trim();
   const existingCustomer = wallets.find((w) => w.phone === cleanDigits);
@@ -48,8 +52,38 @@ export const CustomerAuthModal: React.FC = () => {
 
   if (!customerAuthModalOpen) return null;
 
-  const issueOtpForCustomer = () => {
+  const issueOtpForCustomer = async (): Promise<boolean> => {
+    // When backend API URL is configured, send REAL SMS/WhatsApp OTP from server
+    if (apiBase) {
+      setSubmitting(true);
+      try {
+        const resp = await fetch(`${apiBase}/api/auth/send-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: cleanDigits }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          setError(data.error || 'Could not send OTP right now. Please try again.');
+          return false;
+        }
+        setLiveOtpMode(true);
+        setGeneratedOtp('');
+        setResendSeconds(30);
+        setOtpInput('');
+        showToast(`OTP sent to ${formattedPhone}. Please check your SMS.`);
+        return true;
+      } catch {
+        setError('Unable to reach OTP server. Please check your connection.');
+        return false;
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
+    // Fallback when running as static preview without backend API connected
     const code = String(Math.floor(1000 + Math.random() * 9000));
+    setLiveOtpMode(false);
     setGeneratedOtp(code);
     setResendSeconds(30);
     setOtpInput('');
@@ -58,7 +92,8 @@ export const CustomerAuthModal: React.FC = () => {
       formattedPhone,
       `Preview check-in code ${code} generated for ${formattedPhone}.`
     );
-    showToast(`Preview Check-In Code for ${formattedPhone}: ${code}`, 12000);
+    showToast(`Preview Check-In Code (no backend SMS): ${code}`, 12000);
+    return true;
   };
 
   const handleContinue = async (e: React.FormEvent) => {
@@ -78,13 +113,16 @@ export const CustomerAuthModal: React.FC = () => {
     }
     setError('');
     if (ownerMatch) {
+      setLiveOtpMode(false);
       setGeneratedOtp('');
       setOtpInput('');
       setStep('verify');
       return;
     }
-    issueOtpForCustomer();
-    setStep('verify');
+    const sent = await issueOtpForCustomer();
+    if (sent) {
+      setStep('verify');
+    }
   };
 
   const resetAndClose = () => {
@@ -93,6 +131,8 @@ export const CustomerAuthModal: React.FC = () => {
     setName('');
     setOtpInput('');
     setGeneratedOtp('');
+    setLiveOtpMode(false);
+    setSubmitting(false);
     setResendSeconds(0);
     setError('');
   };
@@ -100,8 +140,8 @@ export const CustomerAuthModal: React.FC = () => {
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     const entered = otpInput.trim();
-    if (entered.length !== 4) {
-      setError('Please enter the 4-digit verification code.');
+    if (entered.length < 4 || entered.length > 6) {
+      setError('Please enter the verification code.');
       return;
     }
     const ownerValid = await verifyOwnerCredentials(cleanDigits, entered);
@@ -109,6 +149,31 @@ export const CustomerAuthModal: React.FC = () => {
       await loginOwnerWithPhone(cleanDigits, true);
       resetAndClose();
       return;
+    }
+
+    // Live server OTP verification when backend API is configured
+    if (apiBase && liveOtpMode) {
+      setSubmitting(true);
+      try {
+        const resp = await fetch(`${apiBase}/api/auth/verify-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: cleanDigits, otp: entered }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          setError(data.error || 'Invalid verification code.');
+          return;
+        }
+        await loginCustomerWithPhone(cleanDigits, name);
+        resetAndClose();
+        return;
+      } catch {
+        setError('Unable to verify OTP with server. Please try again.');
+        return;
+      } finally {
+        setSubmitting(false);
+      }
     }
 
     if (!generatedOtp || entered !== generatedOtp) {
@@ -150,9 +215,11 @@ export const CustomerAuthModal: React.FC = () => {
             : 'Sign In With Mobile Number'}
         </h2>
         <p className="mt-1 text-xs text-[#6B5E5A]">
-          {step === 'verify'
-            ? generatedOtp
-              ? `Preview check-in code (${generatedOtp}) generated locally for ${formattedPhone}.`
+            {step === 'verify'
+            ? liveOtpMode
+              ? `Enter the 6-digit SMS OTP sent to ${formattedPhone}.`
+              : generatedOtp
+              ? `Preview check-in code (${generatedOtp}) — connect SMS backend API for real OTP delivery.`
               : `Enter your 4-digit security code for ${formattedPhone}.`
             : authPromptReason === 'booking'
             ? 'Please share your mobile number from any country so we can save your slot and send confirmation kindly on WhatsApp.'
@@ -203,9 +270,10 @@ export const CustomerAuthModal: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full rounded-full bg-[#681026] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C]"
+              disabled={submitting}
+              className="w-full rounded-full bg-[#681026] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C] disabled:opacity-60"
             >
-              Continue
+              {submitting ? 'Sending OTP...' : 'Continue'}
             </button>
 
             <a
@@ -231,10 +299,10 @@ export const CustomerAuthModal: React.FC = () => {
                 autoFocus
                 type={generatedOtp ? 'text' : 'password'}
                 inputMode="numeric"
-                maxLength={4}
+                maxLength={liveOtpMode ? 6 : 4}
                 value={otpInput}
                 onChange={(e) => {
-                  setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setOtpInput(e.target.value.replace(/\D/g, '').slice(0, liveOtpMode ? 6 : 4));
                   setError('');
                 }}
                 placeholder="••••"
@@ -258,13 +326,14 @@ export const CustomerAuthModal: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className="flex-1 rounded-full bg-[#681026] py-3 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C]"
+                disabled={submitting}
+                className="flex-1 rounded-full bg-[#681026] py-3 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C] disabled:opacity-60"
               >
-                Verify &amp; Sign In
+                {submitting ? 'Verifying...' : 'Verify & Sign In'}
               </button>
             </div>
 
-            {generatedOtp && (
+            {(generatedOtp || liveOtpMode) && (
               <div className="flex items-center justify-between border-t border-[#F3EDE8] pt-3 text-xs">
                 <span className="text-[#6B5E5A]">Didn’t receive code?</span>
                 <button

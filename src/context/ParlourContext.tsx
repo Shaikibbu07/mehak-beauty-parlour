@@ -11,6 +11,7 @@ import {
   ServiceItem,
   StaffMember,
   WalletPack,
+  WalletTopupRequest,
 } from '../types';
 import {
   INITIAL_APPOINTMENTS,
@@ -236,6 +237,17 @@ interface ParlourContextValue {
 
   // Wallet System
   wallets: CustomerWallet[];
+  walletRequests: WalletTopupRequest[];
+  createWalletTopupRequest: (params: {
+    customerName: string;
+    phone: string;
+    pack: WalletPack;
+    paymentMode: string;
+    utrRef?: string;
+    birthdayMonth?: string;
+  }) => WalletTopupRequest;
+  approveWalletTopupRequest: (requestId: string) => { ok: boolean; message: string };
+  rejectWalletTopupRequest: (requestId: string) => void;
   purchaseWalletPack: (params: {
     customerName: string;
     phone: string;
@@ -373,6 +385,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   const [preferredStaff, setPreferredStaff] = useState<string>('Any Available Stylist');
   const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
   const [wallets, setWallets] = useState<CustomerWallet[]>(INITIAL_WALLETS);
+  const [walletRequests, setWalletRequests] = useState<WalletTopupRequest[]>([]);
   const [reviews, setReviews] = useState<ReviewItem[]>(INITIAL_REVIEWS);
   const [notifications, setNotifications] = useState<NotificationLog[]>([
     {
@@ -425,6 +438,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         if (parsed.offerPosts?.length) setOfferPosts(parsed.offerPosts);
         if (parsed.appointments) setAppointments(parsed.appointments);
         if (parsed.wallets?.length) setWallets(parsed.wallets);
+        if (parsed.walletRequests?.length) setWalletRequests(parsed.walletRequests);
         if (parsed.reviews) {
           const savedIds = new Set((parsed.reviews as ReviewItem[]).map((r) => r.id));
           const missingDefaults = INITIAL_REVIEWS.filter((r) => !savedIds.has(r.id));
@@ -491,6 +505,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
           offerPosts,
           appointments,
           wallets,
+          walletRequests,
           reviews,
           notifications,
           loggedInCustomerPhone,
@@ -507,6 +522,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     offerPosts,
     appointments,
     wallets,
+    walletRequests,
     reviews,
     notifications,
     loggedInCustomerPhone,
@@ -862,6 +878,148 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
       );
     }
     showToast(`Home visit ${id} marked as "${homeStatus}".`);
+  };
+
+  const createWalletTopupRequest = ({
+    customerName,
+    phone,
+    pack,
+    paymentMode,
+    utrRef,
+    birthdayMonth,
+  }: {
+    customerName: string;
+    phone: string;
+    pack: WalletPack;
+    paymentMode: string;
+    utrRef?: string;
+    birthdayMonth?: string;
+  }): WalletTopupRequest => {
+    const cleanPhone = normalizePhone(phone) || phone;
+    const reqId = `PAY-REQ-${Math.floor(1000 + Math.random() * 8999)}`;
+    const req: WalletTopupRequest = {
+      id: reqId,
+      customerName: customerName.trim(),
+      phone: cleanPhone,
+      packId: pack.id,
+      packName: pack.name,
+      payAmount: pack.payAmount,
+      creditAmount: pack.creditAmount,
+      expiryMonths: pack.expiryMonths,
+      paymentMode,
+      utrRef: utrRef?.trim() || undefined,
+      birthdayMonth: birthdayMonth || 'December',
+      status: 'Pending Verification',
+      createdAt: `${new Date().toISOString().slice(0, 10)} ${nowTimeStr()}`,
+    };
+
+    // IMPORTANT: Never credit wallet.balance until payment is verified by gateway or Owner!
+    setWalletRequests((prev) => [req, ...prev]);
+
+    const existing = wallets.find((w) => w.phone === cleanPhone);
+    if (!existing) {
+      const firstName =
+        customerName.trim().split(' ')[0].toUpperCase().slice(0, 6) || 'MEHAK';
+      const emptyProfile: CustomerWallet = {
+        id: `MBP-WLT-${Math.floor(2100 + Math.random() * 7800)}`,
+        customerName: customerName.trim(),
+        phone: cleanPhone,
+        balance: 0,
+        totalSpent: 0,
+        stamps: 0,
+        points: 0,
+        vipTier: 'Silver',
+        expiryDate: addMonthsIso(6),
+        daysToExpiry: 180,
+        familyMembers: [customerName.trim()],
+        birthdayMonth: birthdayMonth || 'December',
+        referralCode: `${firstName}200`,
+        skinType: 'Normal · Consultation pending',
+        hairType: 'Natural',
+        allergies: 'None reported',
+        favouriteStaff: 'MD Fatimah',
+        lastVisitDate: new Date().toISOString().slice(0, 10),
+        inactiveDays: 0,
+        whatsappOptIn: true,
+        transactions: [],
+      };
+      setWallets((prev) => [emptyProfile, ...prev]);
+    }
+    setLoggedInCustomerPhone(cleanPhone);
+    logNotification(
+      'Owner Alert',
+      'MD Fatimah (Owner)',
+      `Pending Wallet Payment Request ${req.id}: ${req.customerName} (${req.phone}) requested ${pack.name} (Pay ₹${pack.payAmount} → ₹${pack.creditAmount})${
+        req.utrRef ? ` · UTR: ${req.utrRef}` : ''
+      }. Balance NOT credited yet.`
+    );
+    showToast(`Payment request ${req.id} submitted. Balance credits after verification.`);
+    return req;
+  };
+
+  const approveWalletTopupRequest = (
+    requestId: string
+  ): { ok: boolean; message: string } => {
+    if (!isOwnerLoggedIn) {
+      return { ok: false, message: 'Only Owner can approve wallet payment requests.' };
+    }
+    const target = walletRequests.find((r) => r.id === requestId);
+    if (!target || target.status !== 'Pending Verification') {
+      return { ok: false, message: 'Request not found or already processed.' };
+    }
+
+    const pack: WalletPack = {
+      id: target.packId,
+      name: target.packName,
+      payAmount: target.payAmount,
+      creditAmount: target.creditAmount,
+      bonusAmount: Math.max(0, target.creditAmount - target.payAmount),
+      expiryMonths: target.expiryMonths,
+      perks: [],
+    };
+
+    purchaseWalletPack({
+      customerName: target.customerName,
+      phone: target.phone,
+      pack,
+      paymentMode: `${target.paymentMode}${
+        target.utrRef ? ` (UTR: ${target.utrRef})` : ''
+      } · Verified by Owner`,
+      birthdayMonth: target.birthdayMonth,
+    });
+
+    setWalletRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status: 'Approved',
+              reviewedAt: `${new Date().toISOString().slice(0, 10)} ${nowTimeStr()}`,
+            }
+          : r
+      )
+    );
+    showToast(`Approved ${requestId}! ₹${target.creditAmount.toLocaleString('en-IN')} credited.`);
+    return {
+      ok: true,
+      message: `Credited ₹${target.creditAmount.toLocaleString('en-IN')} to ${target.customerName}.`,
+    };
+  };
+
+  const rejectWalletTopupRequest = (requestId: string) => {
+    if (!isOwnerLoggedIn) return;
+    setWalletRequests((prev) =>
+      prev.map((r) =>
+        r.id === requestId && r.status === 'Pending Verification'
+          ? {
+              ...r,
+              status: 'Rejected',
+              reviewedAt: `${new Date().toISOString().slice(0, 10)} ${nowTimeStr()}`,
+            }
+          : r
+      )
+    );
+    showToast(`Payment request ${requestId} rejected. No wallet credit added.`);
   };
 
   const purchaseWalletPack = ({
@@ -1326,6 +1484,10 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         updateAppointmentStatus,
         updateHomeVisitStatus,
         wallets,
+        walletRequests,
+        createWalletTopupRequest,
+        approveWalletTopupRequest,
+        rejectWalletTopupRequest,
         purchaseWalletPack,
         deductWalletByStaff,
         adjustWalletByOwner,

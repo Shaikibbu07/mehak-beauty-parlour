@@ -47,6 +47,9 @@ export const AdminDashboardPage: React.FC = () => {
     appointments,
     updateAppointmentStatus,
     wallets,
+    walletRequests,
+    approveWalletTopupRequest,
+    rejectWalletTopupRequest,
     adjustWalletByOwner,
     exportCustomersCsv,
     services,
@@ -399,7 +402,85 @@ export const AdminDashboardPage: React.FC = () => {
 
       {/* TAB 2: Permanent Customer Database & Owner Balance Control */}
       {activeTab === 'wallets' && (
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="space-y-6">
+          {/* Pending Wallet Top-Up Payment Verification Queue */}
+          <div className="rounded-3xl border border-amber-300 bg-amber-50/70 p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-[#681026]">
+                  Pending Wallet Payment Requests (
+                  {walletRequests.filter((r) => r.status === 'Pending Verification').length}
+                  )
+                </h2>
+                <p className="text-xs text-amber-900">
+                  Verify UPI / Counter / Card payment before clicking Approve. No
+                  balance is added automatically.
+                </p>
+              </div>
+            </div>
+
+            {walletRequests.length === 0 ? (
+              <p className="mt-3 text-xs text-[#6B5E5A]">
+                No payment requests yet. When customers submit a Wallet Pack
+                request, it will appear here for Owner verification.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-2">
+                {walletRequests.map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-[#EFE4DA] bg-white p-4 text-xs sm:flex-row sm:items-center"
+                  >
+                    <div>
+                      <p className="font-bold text-[#681026]">
+                        {req.customerName} ({req.phone}) — {req.packName}
+                      </p>
+                      <p className="mt-0.5 text-[#6B5E5A]">
+                        {req.id} · Pay{' '}
+                        <strong>₹{req.payAmount.toLocaleString('en-IN')}</strong> →
+                        Credit{' '}
+                        <strong>₹{req.creditAmount.toLocaleString('en-IN')}</strong> ·{' '}
+                        {req.paymentMode}
+                        {req.utrRef ? ` · UTR: ${req.utrRef}` : ''}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {req.status === 'Pending Verification' ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => approveWalletTopupRequest(req.id)}
+                            className="rounded-full bg-emerald-700 px-4 py-1.5 font-bold text-white hover:bg-emerald-800"
+                          >
+                            Approve &amp; Credit ₹{req.creditAmount.toLocaleString('en-IN')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => rejectWalletTopupRequest(req.id)}
+                            className="rounded-full border border-rose-300 bg-rose-50 px-3.5 py-1.5 font-bold text-rose-800 hover:bg-rose-100"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      ) : (
+                        <span
+                          className={`rounded-full px-3 py-1 font-bold ${
+                            req.status === 'Approved'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-rose-100 text-rose-800'
+                          }`}
+                        >
+                          {req.status}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
           <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-2xl font-bold text-[#681026]">
@@ -508,6 +589,7 @@ export const AdminDashboardPage: React.FC = () => {
               </button>
             </form>
           </div>
+        </div>
         </div>
       )}
 
