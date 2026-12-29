@@ -52,9 +52,15 @@ export const AdminDashboardPage: React.FC = () => {
     rejectWalletTopupRequest,
     adjustWalletByOwner,
     exportCustomersCsv,
+    exportStudioBackup,
     services,
+    addService,
+    updateService,
+    deleteService,
     updateServicePrice,
     staffMembers,
+    addStaffMember,
+    removeStaffMember,
     toggleStaffLeave,
     offers,
     updateOffers,
@@ -88,6 +94,18 @@ export const AdminDashboardPage: React.FC = () => {
   const [adDescription, setAdDescription] = useState('');
   const [newSlideTitle, setNewSlideTitle] = useState('');
   const [newSlideSubtitle, setNewSlideSubtitle] = useState('Royal HD Bridal Look by MD Fatimah');
+  const [newSrvName, setNewSrvName] = useState('');
+  const [newSrvCategory, setNewSrvCategory] = useState<(typeof SERVICE_CATEGORIES)[number]>('Facial & Clean-Up');
+  const [newSrvPrice, setNewSrvPrice] = useState('799');
+  const [newSrvDuration, setNewSrvDuration] = useState('45');
+  const [newSrvAvail, setNewSrvAvail] = useState<'Both' | 'At Parlour' | 'At Home'>('Both');
+  const [newSrvDesc, setNewSrvDesc] = useState('');
+  const [newSrvImage, setNewSrvImage] = useState('');
+  const [newStaffName, setNewStaffName] = useState('');
+  const [newStaffRole, setNewStaffRole] = useState('Senior Beautician');
+  const [newStaffExp, setNewStaffExp] = useState('4 Years');
+  const [newStaffSpec, setNewStaffSpec] = useState('Facials, Waxing & Threading');
+  const [newStaffComm, setNewStaffComm] = useState('12');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,12 +245,18 @@ export const AdminDashboardPage: React.FC = () => {
             Parlour + Home + Wallet Control Center
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={exportCustomersCsv}
             className="flex items-center gap-1.5 rounded-full border border-[#681026] bg-white px-4 py-2 text-xs font-bold text-[#681026] hover:bg-[#FDF2F4]"
           >
-            <Download className="h-3.5 w-3.5" /> Export Customer CSV
+            <Download className="h-3.5 w-3.5" /> Export CSV
+          </button>
+          <button
+            onClick={exportStudioBackup}
+            className="flex items-center gap-1.5 rounded-full border border-[#C29140] bg-[#FDF9F4] px-4 py-2 text-xs font-bold text-[#681026] hover:bg-[#FDF2F4]"
+          >
+            <Download className="h-3.5 w-3.5 text-[#C29140]" /> Backup JSON
           </button>
           <button
             onClick={logoutOwner}
@@ -734,20 +758,97 @@ export const AdminDashboardPage: React.FC = () => {
                         {st.walletCardsSold}
                       </p>
                     </div>
-                    <button
-                      onClick={() => toggleStaffLeave(st.id)}
-                      className={`rounded-full px-3 py-1 font-bold ${
-                        st.onLeave
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-emerald-100 text-emerald-800'
-                      }`}
-                    >
-                      {st.onLeave ? 'On Leave' : 'Active'}
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => toggleStaffLeave(st.id)}
+                        className={`rounded-full px-3 py-1 font-bold ${
+                          st.onLeave
+                            ? 'bg-rose-100 text-rose-800'
+                            : 'bg-emerald-100 text-emerald-800'
+                        }`}
+                      >
+                        {st.onLeave ? 'On Leave' : 'Active'}
+                      </button>
+                      {st.id !== 'stf-1' && (
+                        <button
+                          type="button"
+                          onClick={() => removeStaffMember(st.id)}
+                          aria-label={`Remove ${st.name}`}
+                          className="rounded-full border border-rose-200 p-1.5 text-rose-700 hover:bg-rose-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
+
+            {/* Add New Specialist Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newStaffName.trim()) return;
+                addStaffMember({
+                  name: newStaffName,
+                  role: newStaffRole,
+                  experience: newStaffExp,
+                  specialty: newStaffSpec,
+                  commissionRate: Number(newStaffComm),
+                });
+                setNewStaffName('');
+              }}
+              className="mt-5 space-y-2.5 border-t border-[#EFE4DA] pt-4 text-xs"
+            >
+              <p className="font-bold text-[#681026]">+ Add New Staff Specialist</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  required
+                  type="text"
+                  value={newStaffName}
+                  onChange={(e) => setNewStaffName(e.target.value)}
+                  placeholder="Full Name *"
+                  className="rounded-xl border border-[#EFE4DA] px-3 py-2"
+                />
+                <input
+                  type="text"
+                  value={newStaffRole}
+                  onChange={(e) => setNewStaffRole(e.target.value)}
+                  placeholder="Role (e.g., Hair Stylist)"
+                  className="rounded-xl border border-[#EFE4DA] px-3 py-2"
+                />
+                <input
+                  type="text"
+                  value={newStaffExp}
+                  onChange={(e) => setNewStaffExp(e.target.value)}
+                  placeholder="Experience (e.g., 4 Years)"
+                  className="rounded-xl border border-[#EFE4DA] px-3 py-2"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  max={50}
+                  value={newStaffComm}
+                  onChange={(e) => setNewStaffComm(e.target.value)}
+                  placeholder="Commission %"
+                  className="rounded-xl border border-[#EFE4DA] px-3 py-2"
+                />
+              </div>
+              <input
+                type="text"
+                value={newStaffSpec}
+                onChange={(e) => setNewStaffSpec(e.target.value)}
+                placeholder="Specialty"
+                className="w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+              />
+              <button
+                type="submit"
+                className="w-full rounded-full bg-[#681026] py-2 font-bold text-white"
+              >
+                Add Specialist to Team
+              </button>
+            </form>
           </div>
 
           <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6">
@@ -1078,30 +1179,151 @@ export const AdminDashboardPage: React.FC = () => {
 
           <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 lg:col-span-7">
             <h3 className="font-display text-2xl font-bold text-[#681026]">
-              Quick Service Price Editor
+              All Services Editor ({services.length}) — Edit, Add or Delete
             </h3>
-            <div className="mt-4 max-h-80 space-y-2 overflow-y-auto pr-1">
-              {services.slice(0, 14).map((s) => (
+
+            {/* Add New Service Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newSrvName.trim()) return;
+                addService({
+                  name: newSrvName.trim(),
+                  category: newSrvCategory,
+                  price: Number(newSrvPrice) || 499,
+                  durationMins: Number(newSrvDuration) || 45,
+                  availability: newSrvAvail,
+                  description:
+                    newSrvDesc.trim() ||
+                    'Performed by certified female beauticians with genuine salon products.',
+                  image: newSrvImage.trim() || '/images/facial-glow.jpg',
+                });
+                setNewSrvName('');
+                setNewSrvDesc('');
+                setNewSrvImage('');
+              }}
+              className="mt-4 space-y-2.5 rounded-2xl border border-dashed border-[#C29140] bg-[#FDF9F4] p-4 text-xs"
+            >
+              <p className="font-bold text-[#681026]">+ Add Brand-New Service</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input
+                  required
+                  type="text"
+                  value={newSrvName}
+                  onChange={(e) => setNewSrvName(e.target.value)}
+                  placeholder="Service Name *"
+                  className="rounded-xl border border-[#EFE4DA] bg-white px-3 py-2"
+                />
+                <select
+                  value={newSrvCategory}
+                  onChange={(e) =>
+                    setNewSrvCategory(e.target.value as (typeof SERVICE_CATEGORIES)[number])
+                  }
+                  className="rounded-xl border border-[#EFE4DA] bg-white px-3 py-2"
+                >
+                  {SERVICE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min={0}
+                  value={newSrvPrice}
+                  onChange={(e) => setNewSrvPrice(e.target.value)}
+                  placeholder="Price (₹)"
+                  className="rounded-xl border border-[#EFE4DA] bg-white px-3 py-2"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min={5}
+                    value={newSrvDuration}
+                    onChange={(e) => setNewSrvDuration(e.target.value)}
+                    placeholder="Mins"
+                    className="rounded-xl border border-[#EFE4DA] bg-white px-3 py-2"
+                  />
+                  <select
+                    value={newSrvAvail}
+                    onChange={(e) =>
+                      setNewSrvAvail(e.target.value as 'Both' | 'At Parlour' | 'At Home')
+                    }
+                    className="rounded-xl border border-[#EFE4DA] bg-white px-2 py-2"
+                  >
+                    <option value="Both">Both</option>
+                    <option value="At Parlour">Parlour</option>
+                    <option value="At Home">Home</option>
+                  </select>
+                </div>
+              </div>
+              <input
+                type="text"
+                value={newSrvDesc}
+                onChange={(e) => setNewSrvDesc(e.target.value)}
+                placeholder="Short description (optional)"
+                className="w-full rounded-xl border border-[#EFE4DA] bg-white px-3 py-2"
+              />
+              <input
+                type="text"
+                value={newSrvImage}
+                onChange={(e) => setNewSrvImage(e.target.value)}
+                placeholder="Image URL (optional — defaults to studio photo)"
+                className="w-full rounded-xl border border-[#EFE4DA] bg-white px-3 py-2"
+              />
+              <button
+                type="submit"
+                className="w-full rounded-full bg-[#681026] py-2 font-bold text-white"
+              >
+                Add Service Live
+              </button>
+            </form>
+
+            <div className="mt-4 max-h-96 space-y-2 overflow-y-auto pr-1">
+              {services.map((s) => (
                 <div
                   key={s.id}
-                  className="flex items-center justify-between rounded-xl bg-[#FDF9F4] px-3.5 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FDF9F4] px-3.5 py-2 text-xs"
                 >
-                  <div>
-                    <p className="font-bold text-[#681026]">{s.name}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-bold text-[#681026]">{s.name}</p>
                     <p className="text-[11px] text-[#6B5E5A]">
-                      {s.category} · {s.availability}
+                      {s.category} · {s.durationMins} min · {s.availability}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
+                    <select
+                      aria-label={`Availability for ${s.name}`}
+                      value={s.availability}
+                      onChange={(e) =>
+                        updateService(s.id, {
+                          availability: e.target.value as 'Both' | 'At Parlour' | 'At Home',
+                        })
+                      }
+                      className="rounded-lg border border-[#EFE4DA] bg-white px-1.5 py-1 text-[11px]"
+                    >
+                      <option value="Both">Both</option>
+                      <option value="At Parlour">Parlour</option>
+                      <option value="At Home">Home</option>
+                    </select>
                     <span>₹</span>
                     <input
                       type="number"
+                      aria-label={`Price for ${s.name}`}
                       defaultValue={s.price}
                       onBlur={(e) =>
                         updateServicePrice(s.id, Number(e.target.value))
                       }
-                      className="w-24 rounded-lg border border-[#EFE4DA] bg-white px-2 py-1 font-bold text-[#681026]"
+                      className="w-20 rounded-lg border border-[#EFE4DA] bg-white px-2 py-1 font-bold text-[#681026]"
                     />
+                    <button
+                      type="button"
+                      onClick={() => deleteService(s.id)}
+                      aria-label={`Delete ${s.name}`}
+                      className="rounded-lg border border-rose-200 p-1.5 text-rose-700 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
               ))}

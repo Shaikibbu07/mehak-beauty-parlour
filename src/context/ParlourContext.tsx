@@ -208,9 +208,21 @@ interface ParlourContextValue {
 
   // Services, Staff & Offers
   services: ServiceItem[];
+  addService: (service: Omit<ServiceItem, 'id'>) => void;
+  updateService: (serviceId: string, patch: Partial<Omit<ServiceItem, 'id'>>) => void;
+  deleteService: (serviceId: string) => void;
   updateServicePrice: (serviceId: string, newPrice: number) => void;
   staffMembers: StaffMember[];
+  addStaffMember: (member: {
+    name: string;
+    role: string;
+    experience: string;
+    specialty: string;
+    commissionRate: number;
+  }) => void;
+  removeStaffMember: (staffId: string) => void;
   toggleStaffLeave: (staffId: string) => void;
+  exportStudioBackup: () => void;
   offers: OfferConfig;
   updateOffers: (next: OfferConfig) => void;
   offerPosts: OwnerOfferPost[];
@@ -740,11 +752,95 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     showToast('Offer post removed.');
   };
 
+  const addService = (service: Omit<ServiceItem, 'id'>) => {
+    const newItem: ServiceItem = {
+      ...service,
+      id: `srv-custom-${Date.now()}`,
+      price: Math.max(0, service.price),
+      durationMins: Math.max(5, service.durationMins),
+      image: service.image.trim() || '/images/facial-glow.jpg',
+    };
+    setServices((prev) => [newItem, ...prev]);
+    showToast(`Added "${newItem.name}" live to Services & Booking.`);
+  };
+
+  const updateService = (
+    serviceId: string,
+    patch: Partial<Omit<ServiceItem, 'id'>>
+  ) => {
+    setServices((prev) =>
+      prev.map((s) => (s.id === serviceId ? { ...s, ...patch } : s))
+    );
+    showToast('Service updated live across Parlour & Home menus.');
+  };
+
+  const deleteService = (serviceId: string) => {
+    setServices((prev) => prev.filter((s) => s.id !== serviceId));
+    setBookingServices((prev) => prev.filter((s) => s.id !== serviceId));
+    showToast('Service removed from menu.');
+  };
+
   const updateServicePrice = (serviceId: string, newPrice: number) => {
     setServices((prev) =>
       prev.map((s) => (s.id === serviceId ? { ...s, price: Math.max(0, newPrice) } : s))
     );
     showToast('Service price updated live across Parlour & Home menus.');
+  };
+
+  const addStaffMember = (member: {
+    name: string;
+    role: string;
+    experience: string;
+    specialty: string;
+    commissionRate: number;
+  }) => {
+    const created: StaffMember = {
+      id: `stf-${Date.now()}`,
+      name: member.name.trim(),
+      role: member.role.trim() || 'Beauty Specialist',
+      experience: member.experience.trim() || '3+ Years',
+      specialty: member.specialty.trim() || 'Skin, Hair & Grooming',
+      rating: 5.0,
+      completedServices: 0,
+      monthlyRevenue: 0,
+      commissionRate: Math.max(0, Math.min(50, member.commissionRate || 10)),
+      walletCardsSold: 0,
+      onLeave: false,
+      homeServiceCertified: true,
+      image: '/images/facial-glow.jpg',
+    };
+    setStaffMembers((prev) => [...prev, created]);
+    showToast(`Added specialist "${created.name}" to your team.`);
+  };
+
+  const removeStaffMember = (staffId: string) => {
+    setStaffMembers((prev) => prev.filter((st) => st.id !== staffId));
+    showToast('Staff specialist removed.');
+  };
+
+  const exportStudioBackup = () => {
+    const backup = {
+      exportedAt: new Date().toISOString(),
+      services,
+      staffMembers,
+      wallets,
+      walletRequests,
+      appointments,
+      offers,
+      offerPosts,
+      bridalSlides,
+      reviews,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mehak-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Full studio JSON backup downloaded.');
   };
 
   const toggleStaffLeave = (staffId: string) => {
@@ -1462,9 +1558,15 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         addBridalSlide,
         removeBridalSlide,
         services,
+        addService,
+        updateService,
+        deleteService,
         updateServicePrice,
         staffMembers,
+        addStaffMember,
+        removeStaffMember,
         toggleStaffLeave,
+        exportStudioBackup,
         offers,
         updateOffers,
         offerPosts,
