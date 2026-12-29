@@ -30,6 +30,8 @@ export const Navbar: React.FC = () => {
     logoutCustomer,
     studioTheme,
     setStudioTheme,
+    offers,
+    offerPosts,
   } = useParlour();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -102,32 +104,83 @@ export const Navbar: React.FC = () => {
   const firstName =
     loggedInCustomerWallet?.customerName.split(' ')[0] || 'Guest';
 
+  const activeOfferAds = offerPosts.filter((o) => o.active);
+  const tickerItems: { label: string; tag: string; page: PageId }[] = [
+    { label: offers.heroBannerOffer, tag: 'WALLET', page: 'wallet' },
+    { label: offers.festivalBannerTitle, tag: 'SEASON', page: 'bridal' },
+    ...activeOfferAds.map((ad) => ({
+      label: `${ad.title} — ${ad.promoTag}`,
+      tag: ad.badge.toUpperCase(),
+      page: (ad.category === 'Wallet Bonus'
+        ? 'wallet'
+        : ad.category === 'Bridal Packages'
+        ? 'bridal'
+        : 'services') as PageId,
+    })),
+    {
+      label: `Mon–Thu Happy Hours: ${offers.happyHourDiscountPercent}% Off (12 PM – 4 PM)`,
+      tag: 'HAPPY HR',
+      page: 'book',
+    },
+    {
+      label: `Refer a Friend & Both Earn ₹${offers.referralRewardAmount} Credit`,
+      tag: 'REFER',
+      page: 'wallet',
+    },
+    {
+      label: `Share a Google Review for +₹${offers.reviewRewardAmount} Wallet Credit`,
+      tag: 'REWARD',
+      page: 'reviews',
+    },
+  ];
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#EFE4DA] bg-white/90 backdrop-blur-md">
-      {/* Subtle minimal announcement bar */}
-      <div className="border-b border-[#F1EAE4] bg-[#FDF2F4] px-4 py-1.5 text-[11px] text-[#5C4942]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
-          <button
-            onClick={() => go('wallet')}
-            className="inline-flex items-center gap-1.5 font-medium transition hover:text-[#681026]"
-          >
-            <Sparkles className="h-3 w-3 shrink-0 text-[#C29140]" />
-            <span className="sm:hidden">
-              Pay ₹2,000, Get ₹2,200 Studio Credit →
-            </span>
-            <span className="hidden sm:inline">
-              Signature Privilege: Pay ₹2,000, Receive ₹2,200 Studio Credit →
-            </span>
-          </button>
+      {/* Live stock-market style scrolling banner synced with Owner Dashboard */}
+      <div className="border-b border-[#F1EAE4] bg-[#2E0914] text-[11px] text-[#F6EBDF]">
+        <div className="mx-auto flex max-w-6xl items-center gap-2.5 overflow-hidden px-3 py-1.5 sm:px-4">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#681026] px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#E3B86B] uppercase ring-1 ring-[#C29140]/40">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Live
+          </span>
 
-          <div className="hidden items-center gap-3 text-[11px] sm:flex">
-            <span className="text-[#8D7B74]">Open Daily · 10 AM – 8:30 PM</span>
-            <span className="text-[#D8CCC4]">|</span>
+          <div
+            className="mehak-ticker-wrap min-w-0 flex-1 overflow-hidden"
+            aria-label="Live studio offers ticker"
+          >
+            <div className="mehak-ticker-track">
+              {[0, 1].map((loopIdx) => (
+                <div
+                  key={loopIdx}
+                  className="flex shrink-0 items-center gap-6 pr-6"
+                  aria-hidden={loopIdx === 1}
+                >
+                  {tickerItems.map((item, idx) => (
+                    <button
+                      key={`${loopIdx}-${idx}`}
+                      type="button"
+                      onClick={() => go(item.page)}
+                      className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[11px] font-medium text-[#F6EBDF] transition hover:text-[#E3B86B]"
+                    >
+                      <span className="rounded bg-[#C29140]/25 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-[#E3B86B]">
+                        {item.tag}
+                      </span>
+                      <span>{item.label}</span>
+                      <Sparkles className="h-3 w-3 shrink-0 text-[#E3B86B]/80" />
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="hidden shrink-0 items-center gap-2.5 border-l border-white/15 pl-3 text-[11px] md:flex">
+            <span className="text-[#CCB8AE]">10 AM – 8:30 PM</span>
             <a
               href={`tel:${PARLOUR_INFO.phone.replace(/\s+/g, '')}`}
-              className="inline-flex items-center gap-1 font-medium text-[#681026] transition hover:text-[#C29140]"
+              className="inline-flex items-center gap-1 font-semibold text-[#E3B86B] transition hover:text-white"
             >
-              <Phone className="h-3 w-3 text-[#C29140]" />
+              <Phone className="h-3 w-3" />
               {PARLOUR_INFO.phone}
             </a>
           </div>

@@ -51,9 +51,32 @@ a {
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes mehakTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mehak-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: mehakTicker 32s linear infinite;
+  will-change: transform;
+}
+
+.mehak-ticker-wrap:hover .mehak-ticker-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .mehak-ticker-track {
+    animation: none;
   }
   *,
   *::before,
