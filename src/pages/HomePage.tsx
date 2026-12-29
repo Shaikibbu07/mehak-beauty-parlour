@@ -29,7 +29,6 @@ export const HomePage: React.FC = () => {
     reviews,
     bookSingleService,
   } = useParlour();
-  const [beforeAfterPos, setBeforeAfterPos] = useState(52);
   const [aiOpen, setAiOpen] = useState(false);
 
   const bridalPackages = services.filter((s) => s.category === 'Bridal Packages');
@@ -482,67 +481,75 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. INTERACTIVE BEFORE & AFTER */}
+      {/* 7. REAL BRIDAL BEFORE & AFTER GLOW */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-8 rounded-3xl border border-[#EFE4DA] bg-white p-6 sm:p-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <p className="text-[11px] font-semibold tracking-wider text-[#C29140] uppercase">
-              Client Consent Verified
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-bold text-[#681026]">
-              Before &amp; After Glow
-            </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#6B5E5A]">
-              Slide to compare natural prepped skin versus finished soft bridal
-              makeup. Every client transformation is posted with permission.
-            </p>
+        <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#8A5D19] uppercase">
+                Client Consent Verified
+              </p>
+              <h2 className="mt-1 font-display text-3xl font-bold text-[#681026] sm:text-4xl">
+                Before &amp; After Glow
+              </h2>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#6B5E5A] sm:text-sm">
+                Real bridal skin-prep to finished HD makeup transformations.
+                Every transformation is shared with client permission.
+              </p>
+            </div>
             <button
               onClick={() => navigate('gallery')}
-              className="mt-5 rounded-full bg-[#681026] px-5 py-2.5 text-xs font-semibold text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-[#681026] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#4E0B1C] sm:self-auto"
             >
-              Open Full Gallery
+              Open Full Gallery <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="md:col-span-7">
-            <div className="relative h-64 overflow-hidden rounded-2xl border border-[#EFE4DA] sm:h-72 lg:h-80">
-              <img
-                src="/images/bridal-makeup.jpg"
-                alt="After Bridal Finish"
-                className="h-full w-full object-cover object-top"
-              />
-              <img
-                src="/images/bridal-makeup.jpg"
-                alt="Before Natural Bare Skin Prep"
-                className="absolute inset-0 h-full w-full object-cover object-top brightness-[1.06] contrast-[0.92] saturate-[0.45]"
-                style={{
-                  clipPath: `inset(0 ${100 - beforeAfterPos}% 0 0)`,
-                }}
-              />
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                src: '/images/real/ba-1.jpg',
+                title: 'HD Bridal Glow & Maang Tikka',
+                tag: 'Luminous Satin Finish',
+              },
+              {
+                src: '/images/real/ba-2.jpg',
+                title: 'Royal Jhoomar & Smokey Eyes',
+                tag: 'Bronze-Gold Sculpt',
+              },
+              {
+                src: '/images/real/ba-4.jpg',
+                title: 'Haldi & Mehndi Soft Bridal Glam',
+                tag: 'Fresh Dewy Base',
+              },
+            ].map((item) => (
               <div
-                className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
-                style={{ left: `${beforeAfterPos}%` }}
+                key={item.src}
+                className="overflow-hidden rounded-2xl border border-[#EFE4DA] bg-[#FDF9F4] transition hover:border-[#C29140] hover:shadow-sm"
               >
-                <div className="absolute top-1/2 -left-3.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[11px] font-bold text-[#681026] shadow">
-                  ↔
+                <div className="relative h-52 overflow-hidden bg-[#F8F1EA]">
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <span className="absolute top-2.5 left-2.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                    Before
+                  </span>
+                  <span className="absolute top-2.5 right-2.5 rounded-full bg-[#681026]/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#E3B86B] backdrop-blur-xs">
+                    After Glow
+                  </span>
+                </div>
+                <div className="p-4">
+                  <p className="text-[10px] font-semibold tracking-wider text-[#8A5D19] uppercase">
+                    {item.tag}
+                  </p>
+                  <p className="mt-1 font-display text-lg font-bold text-[#681026]">
+                    {item.title}
+                  </p>
                 </div>
               </div>
-              <span className="absolute top-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-white">
-                Natural Skin Prep
-              </span>
-              <span className="absolute top-3 right-3 rounded-full bg-[#681026]/90 px-2.5 py-1 text-[10px] font-semibold text-white">
-                HD Bridal Glow
-              </span>
-            </div>
-            <input
-              type="range"
-              min={10}
-              max={90}
-              value={beforeAfterPos}
-              onChange={(e) => setBeforeAfterPos(Number(e.target.value))}
-              className="mt-3 w-full accent-[#681026]"
-              aria-label="Before and after comparison slider"
-            />
+            ))}
           </div>
         </div>
       </section>

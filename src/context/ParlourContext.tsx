@@ -68,9 +68,27 @@ export const INITIAL_BRIDAL_SLIDES: BridalSlide[] = [
   },
   {
     id: 'slide-6',
-    title: 'Classic Silk Saree Draping & Styling',
-    subtitle: 'Crisp Kanjivaram & Banarasi pleats, hair styling & soft-glam finish',
-    image: '/images/real/srv-saree-1.jpg',
+    title: 'Sage Green & Gold Kanjivaram Bride',
+    subtitle: 'Emerald-diamond polki set, delicate nath & bridal silk saree',
+    image: '/images/real/user-saree-1.jpg',
+  },
+  {
+    id: 'slide-7',
+    title: 'Purple & Gold Temple Silk Saree Bride',
+    subtitle: 'Heirloom kasu mala, temple jhumkas & velvet berry lips',
+    image: '/images/real/user-saree-2.jpg',
+  },
+  {
+    id: 'slide-8',
+    title: 'Crimson Bridal Brush & Cheek Glow',
+    subtitle: 'Luminous blush sculpt, kundan tikka & soft crimson finish',
+    image: '/images/real/user-bridal-yamini.webp',
+  },
+  {
+    id: 'slide-9',
+    title: 'Radiant Haldi Floral Bridal Glow',
+    subtitle: 'Fresh jasmine jewellery, dewy waterproof base & natural smile',
+    image: '/images/real/user-bridal-knot.jpg',
   },
 ];
 
@@ -179,7 +197,7 @@ interface ParlourContextValue {
 
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'mehak_parlour_v10';
+const STORAGE_KEY = 'mehak_parlour_v11';
 
 function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
   if (totalSpent >= 10000) return 'Diamond';
