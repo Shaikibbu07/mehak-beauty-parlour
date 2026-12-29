@@ -8,7 +8,6 @@ import {
   Home,
   Instagram,
   MapPin,
-  MessageCircle,
   Phone,
   Sparkles,
   Star,
@@ -17,6 +16,7 @@ import {
 import { AiSkinCheckModal } from '../components/AiSkinCheckModal';
 import { BeautyProducts3D } from '../components/BeautyProducts3D';
 import { BeautyQuoteShowcase } from '../components/BeautyQuoteBanner';
+import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { RotatingBridalShowcase } from '../components/RotatingBridalShowcase';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO, SERVICE_CATEGORIES } from '../data/parlourData';
@@ -98,17 +98,16 @@ export const HomePage: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6B5E5A]">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-[#6B5E5A]">
               <a
                 href={`https://wa.me/${PARLOUR_INFO.whatsappNumber}?text=Hi%20Mehak%20Beauty%20Parlour!%20I%20would%20like%20to%20book%20an%20appointment.`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
               >
-                <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
+                <WhatsAppLineIcon className="h-3.5 w-3.5 text-[#C29140]" />
                 WhatsApp Concierge
               </a>
-              <span className="text-[#DED3CB]">·</span>
               <a
                 href={`tel:${PARLOUR_INFO.phone.replace(/\s+/g, '')}`}
                 className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
@@ -116,7 +115,6 @@ export const HomePage: React.FC = () => {
                 <Phone className="h-3.5 w-3.5 text-[#C29140]" />
                 {PARLOUR_INFO.phone}
               </a>
-              <span className="text-[#DED3CB]">·</span>
               <button
                 onClick={() => setAiOpen(true)}
                 className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
@@ -124,7 +122,6 @@ export const HomePage: React.FC = () => {
                 <Sparkles className="h-3.5 w-3.5 text-[#C29140]" />
                 AI Skin Match
               </button>
-              <span className="text-[#DED3CB]">·</span>
               <a
                 href={PARLOUR_INFO.instagramUrl}
                 target="_blank"
@@ -481,7 +478,7 @@ export const HomePage: React.FC = () => {
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE4DA] bg-[#FDF9F4] px-4 py-2 text-xs font-semibold text-[#681026] hover:border-[#C29140]"
                   >
-                    <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
+                    <WhatsAppLineIcon className="h-3.5 w-3.5 text-[#C29140]" />
                     Ask on WhatsApp
                   </a>
                 </div>

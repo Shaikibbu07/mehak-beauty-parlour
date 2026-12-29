@@ -1,7 +1,8 @@
 import React from 'react';
-import { Calendar, MessageCircle, Wallet } from 'lucide-react';
+import { CalendarHeart, Wallet } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { WhatsAppLineIcon } from './BrandIcons';
 
 export const MobileStickyBar: React.FC = () => {
   const { navigate, requestBooking, bookingServices } = useParlour();
@@ -15,7 +16,7 @@ export const MobileStickyBar: React.FC = () => {
           rel="noreferrer"
           className="flex flex-1 items-center justify-center gap-1 rounded-full border border-[#EFE4DA] bg-[#FDF9F4] py-3 text-xs font-semibold text-[#681026]"
         >
-          <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
+          <WhatsAppLineIcon className="h-3.5 w-3.5 text-[#C29140]" />
           WhatsApp
         </a>
         <button
@@ -29,7 +30,7 @@ export const MobileStickyBar: React.FC = () => {
           onClick={() => requestBooking()}
           className="flex flex-[1.7] items-center justify-center gap-1.5 rounded-full bg-[#681026] py-3 text-sm font-bold text-white shadow-md"
         >
-          <Calendar className="h-4 w-4 text-[#E3B86B]" />
+          <CalendarHeart className="h-4 w-4 text-[#E3B86B]" />
           Book Now {bookingServices.length > 0 ? `(${bookingServices.length})` : ''}
         </button>
       </div>

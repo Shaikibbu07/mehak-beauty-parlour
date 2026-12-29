@@ -1,7 +1,7 @@
 import React from 'react';
-import { MessageCircle } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { WhatsAppLineIcon } from './BrandIcons';
 
 export const WhatsAppHelpFloat: React.FC = () => {
   const { currentPage, bookingMode, bookingServices } = useParlour();
@@ -42,7 +42,7 @@ export const WhatsAppHelpFloat: React.FC = () => {
       className="fixed right-5 bottom-6 z-40 hidden items-center gap-2 rounded-full border border-[#EFE4DA] bg-white px-4 py-2.5 text-xs font-semibold text-[#681026] shadow-lg transition hover:-translate-y-0.5 hover:border-[#C29140] sm:flex"
     >
       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#681026] text-white">
-        <MessageCircle className="h-3.5 w-3.5 text-[#E3B86B]" />
+        <WhatsAppLineIcon className="h-3.5 w-3.5 text-[#E3B86B]" />
       </span>
       <span className="whitespace-nowrap">Any Query? WhatsApp Us</span>
     </a>

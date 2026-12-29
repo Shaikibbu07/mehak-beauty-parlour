@@ -6,12 +6,12 @@ import {
   Gem,
   Home,
   LogOut,
-  MessageCircle,
   Palette,
   Phone,
   Sparkles,
   Wallet,
 } from 'lucide-react';
+import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { DigitalWalletCard } from '../components/DigitalWalletCard';
 import { STUDIO_THEMES, useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
@@ -258,7 +258,7 @@ export const MyAccountPage: React.FC = () => {
                   rel="noreferrer"
                   className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#681026] bg-white px-4 py-2 text-xs font-semibold text-[#681026] sm:self-center"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" /> Reschedule via WhatsApp
+                  <WhatsAppLineIcon className="h-3.5 w-3.5" /> Reschedule via WhatsApp
                 </a>
               </div>
             ))}

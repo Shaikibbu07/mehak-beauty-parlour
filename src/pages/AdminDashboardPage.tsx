@@ -14,7 +14,6 @@ import {
   ImagePlus,
   Lock,
   Megaphone,
-  MessageCircle,
   PlusCircle,
   QrCode,
   ShieldCheck,
@@ -25,6 +24,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
+import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { PARLOUR_INFO, SERVICE_CATEGORIES } from '../data/parlourData';
 import { OwnerOfferPost } from '../types';
 
@@ -542,7 +542,7 @@ export const AdminDashboardPage: React.FC = () => {
                     }
                     className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#681026] px-3 py-1.5 font-semibold text-white"
                   >
-                    <MessageCircle className="h-3 w-3" /> Send Expiry Alert
+                    <WhatsAppLineIcon className="h-3 w-3" /> Send Expiry Alert
                   </button>
                 </div>
               ))}
@@ -576,7 +576,7 @@ export const AdminDashboardPage: React.FC = () => {
                     }
                     className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#681026] px-3 py-1.5 font-semibold text-white"
                   >
-                    <MessageCircle className="h-3 w-3" /> Send Win-Back
+                    <WhatsAppLineIcon className="h-3 w-3" /> Send Win-Back
                   </button>
                 </div>
               ))}
@@ -612,7 +612,7 @@ export const AdminDashboardPage: React.FC = () => {
                     }
                     className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#681026] px-3 py-1.5 font-semibold text-white"
                   >
-                    <MessageCircle className="h-3 w-3" /> Send Birthday Offer
+                    <WhatsAppLineIcon className="h-3 w-3" /> Send Birthday Offer
                   </button>
                 </div>
               ))}
@@ -904,7 +904,7 @@ export const AdminDashboardPage: React.FC = () => {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 rounded-full bg-[#681026] px-3 py-1.5 text-[11px] font-semibold text-white"
                           >
-                            <MessageCircle className="h-3 w-3" /> Share Ad
+                            <WhatsAppLineIcon className="h-3 w-3" /> Share Ad
                           </a>
                           <button
                             type="button"

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Lock,
-  MessageCircle,
   Phone,
   RotateCcw,
   ShieldCheck,
@@ -11,6 +10,7 @@ import {
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
 import { formatDisplayPhone, isValidLocalPhone } from '../utils/phone';
+import { WhatsAppLineIcon } from './BrandIcons';
 import { PhoneNumberInput } from './PhoneNumberInput';
 
 export const CustomerAuthModal: React.FC = () => {
@@ -228,7 +228,7 @@ export const CustomerAuthModal: React.FC = () => {
               rel="noreferrer"
               className="flex items-center justify-center gap-1.5 rounded-full border border-[#EFE4DA] bg-white py-2.5 text-[11px] font-semibold text-[#681026] hover:border-[#C29140]"
             >
-              <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
+              <WhatsAppLineIcon className="h-3.5 w-3.5 text-[#C29140]" />
               Need Help? Chat on WhatsApp ({PARLOUR_INFO.phone})
             </a>
           </form>

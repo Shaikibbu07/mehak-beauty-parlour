@@ -4,11 +4,11 @@ import {
   Lock,
   LogOut,
   MapPin,
-  MessageCircle,
   Phone,
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { WhatsAppLineIcon } from './BrandIcons';
 import { MehakLogo } from './MehakLogo';
 
 export const Footer: React.FC = () => {
@@ -80,7 +80,7 @@ export const Footer: React.FC = () => {
               <span>{PARLOUR_INFO.phone}</span>
             </li>
             <li className="flex items-center gap-2">
-              <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#C29140]" />
+              <WhatsAppLineIcon className="h-3.5 w-3.5 shrink-0 text-[#C29140]" />
               <a
                 href={`https://wa.me/${PARLOUR_INFO.whatsappNumber}`}
                 target="_blank"

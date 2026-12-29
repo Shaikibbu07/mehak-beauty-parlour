@@ -4,10 +4,10 @@ import {
   Clock,
   Instagram,
   MapPin,
-  MessageCircle,
   Phone,
   Send,
 } from 'lucide-react';
+import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
 import { PhoneNumberInput } from '../components/PhoneNumberInput';
@@ -111,7 +111,7 @@ export const ContactPage: React.FC = () => {
                 rel="noreferrer"
                 className="flex items-center gap-2 rounded-full bg-[#681026] px-5 py-2.5 text-xs font-semibold text-white"
               >
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppLineIcon className="h-4 w-4" />
                 Chat on WhatsApp
               </a>
               <a

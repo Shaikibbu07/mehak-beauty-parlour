@@ -7,7 +7,6 @@ import {
   Clock,
   Home,
   MapPin,
-  MessageCircle,
   Phone,
   Sparkles,
   Store,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
+import { WhatsAppLineIcon } from '../components/BrandIcons';
 import { PhoneNumberInput } from '../components/PhoneNumberInput';
 import { Appointment } from '../types';
 
@@ -243,7 +243,7 @@ export const BookPage: React.FC = () => {
             rel="noreferrer"
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#EFE4DA] bg-[#FDF9F4] py-3 text-xs font-semibold text-[#681026] hover:border-[#C29140]"
           >
-            <MessageCircle className="h-4 w-4 text-[#C29140]" />
+            <WhatsAppLineIcon className="h-4 w-4 text-[#C29140]" />
             Any Query? Chat Directly on WhatsApp ({PARLOUR_INFO.phone})
           </a>
         </div>
@@ -319,7 +319,7 @@ export const BookPage: React.FC = () => {
 
           <div className="mt-5 grid gap-3 text-xs sm:grid-cols-2">
             <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-900">
-              <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <WhatsAppLineIcon className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <p className="font-bold">WhatsApp + Reschedule Link Sent</p>
                 <p className="mt-0.5 opacity-85">
@@ -345,7 +345,7 @@ export const BookPage: React.FC = () => {
               rel="noreferrer"
               className="flex items-center gap-2 rounded-full bg-[#681026] px-5 py-3 text-xs font-semibold text-white"
             >
-              <MessageCircle className="h-4 w-4" />
+              <WhatsAppLineIcon className="h-4 w-4" />
               Open WhatsApp Confirmation
             </a>
             <button
@@ -891,7 +891,7 @@ export const BookPage: React.FC = () => {
                 rel="noreferrer"
                 className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#D8CCC4] bg-white py-2.5 text-xs font-bold text-[#681026] transition hover:border-[#681026]"
               >
-                <MessageCircle className="h-3.5 w-3.5 text-[#C29140]" />
+                <WhatsAppLineIcon className="h-3.5 w-3.5 text-[#C29140]" />
                 Chat Directly on WhatsApp ({PARLOUR_INFO.phone})
               </a>
             </div>
