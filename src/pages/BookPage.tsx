@@ -822,7 +822,7 @@ export const BookPage: React.FC = () => {
                     key={opt.id}
                     className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition ${
                       paymentMethod === opt.id
-                        ? 'border-[#681026] bg-[#FDF2F4]/50'
+                        ? 'border-[#C29140] bg-[#FDF2F4]'
                         : 'border-[#EFE4DA]'
                     }`}
                   >

@@ -155,10 +155,12 @@ a {
   background-image: linear-gradient(135deg, #24131B 0%, #140B10 100%) !important;
 }
 :root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\],
+:root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\]\/50,
 :root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\]\/70,
 :root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\]\/75,
 :root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\]\/65,
 :root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\]\/60,
+:root[data-theme="midnight-velvet"] .bg-\[\#FDF2F4\]\/80,
 :root[data-theme="midnight-velvet"] .bg-\[\#F8F1EA\],
 :root[data-theme="midnight-velvet"] .bg-\[\#FDF6F2\] {
   background-color: #291821 !important;
@@ -237,6 +239,9 @@ a {
 :root[data-theme="midnight-velvet"] .border-\[\#D8CCC4\],
 :root[data-theme="midnight-velvet"] .border-\[\#EBD9C8\] {
   border-color: #3E2732 !important;
+}
+:root[data-theme="midnight-velvet"] .border-\[\#681026\] {
+  border-color: #E3B86B !important;
 }
 :root[data-theme="midnight-velvet"] .hover\:bg-\[\#FDF2F4\]:hover,
 :root[data-theme="midnight-velvet"] .hover\:bg-\[\#FDF9F4\]:hover,
