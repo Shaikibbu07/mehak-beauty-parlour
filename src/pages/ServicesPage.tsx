@@ -63,9 +63,9 @@ export const ServicesPage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setAiOpen(true)}
-            className="flex items-center gap-1.5 rounded-full border border-[#EFE4DA] bg-white px-4 py-2 text-xs font-semibold text-[#681026] hover:border-[#C29140]"
+            className="flex items-center gap-1.5 rounded-full border border-[#C29140] bg-[#FDF2F4] px-4 py-2 text-xs font-bold text-[#681026] shadow-2xs transition hover:bg-[#681026] hover:text-white"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#C29140]" /> AI Skin Check
+            <Sparkles className="h-3.5 w-3.5 text-[#C29140]" /> Free AI Skin Match (15s)
           </button>
           <div className="relative w-full sm:w-60">
             <Search className="absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#8D7B74]" />

@@ -35,6 +35,16 @@ export const HomePage: React.FC = () => {
 
   const activeOffers = offerPosts.filter((o) => o.active);
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiInitialConcern, setAiInitialConcern] = useState<
+    'Glow' | 'Tan & Dullness' | 'Dryness' | 'Sensitive' | undefined
+  >(undefined);
+
+  const openAiSkinMatch = (
+    concern?: 'Glow' | 'Tan & Dullness' | 'Dryness' | 'Sensitive'
+  ) => {
+    setAiInitialConcern(concern);
+    setAiOpen(true);
+  };
 
   const bridalPackages = services.filter((s) => s.category === 'Bridal Packages');
   const popularServices = services
@@ -117,11 +127,11 @@ export const HomePage: React.FC = () => {
                 {PARLOUR_INFO.phone}
               </a>
               <button
-                onClick={() => setAiOpen(true)}
-                className="inline-flex items-center gap-1.5 font-medium text-[#681026] transition hover:text-[#C29140]"
+                onClick={() => openAiSkinMatch('Glow')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C29140]/70 bg-[#FDF2F4] px-3.5 py-1.5 font-semibold text-[#681026] shadow-2xs transition hover:-translate-y-0.5 hover:border-[#681026]"
               >
                 <Sparkles className="h-3.5 w-3.5 text-[#C29140]" />
-                AI Skin Match
+                Free AI Skin Match
               </button>
               <a
                 href={PARLOUR_INFO.instagramUrl}
@@ -385,6 +395,104 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* 3B. SIGNATURE HIGHLIGHT: AI SKIN MATCH */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl border border-[#C29140]/55 bg-gradient-to-br from-[#2E0914] via-[#4E0B1C] to-[#2E0914] p-7 text-white shadow-xl sm:p-10">
+          <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[#C29140]/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-60 w-60 rounded-full bg-[#E3B86B]/10 blur-3xl" />
+
+          <div className="relative grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3B86B]/45 bg-white/10 px-3.5 py-1 text-[11px] font-bold tracking-[0.14em] text-[#E3B86B] uppercase">
+                <Sparkles className="h-3.5 w-3.5" />
+                Signature Smart Tool · Free 15-Second Match
+              </span>
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">
+                AI Skin Match — Find Your{' '}
+                <span className="font-normal text-[#E3B86B] italic">
+                  Ideal Facial &amp; Glow Ritual
+                </span>
+              </h2>
+              <p className="mt-3 max-w-xl text-xs leading-relaxed text-white/80 sm:text-sm">
+                Not sure whether to pick Fruit Clean-Up, Signature Glow, De-Tan,
+                or Korean Glass Hydra Facial? Upload a private selfie (stays on
+                your phone only) or tap your skin goal to get an instant
+                studio recommendation &amp; budget match.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3 text-[11px] font-medium text-white/85">
+                <span className="rounded-full bg-white/10 px-3 py-1">
+                  1. Upload Selfie or Pick Goal
+                </span>
+                <span className="rounded-full bg-white/10 px-3 py-1">
+                  2. Select Budget
+                </span>
+                <span className="rounded-full bg-white/10 px-3 py-1">
+                  3. Book Matched Treatment
+                </span>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => openAiSkinMatch('Glow')}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#E3B86B] px-6 py-3.5 text-xs font-bold text-[#2E0914] shadow-md transition hover:-translate-y-0.5 hover:bg-[#F3CFA0] sm:text-sm"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Try Free AI Skin Match
+                </button>
+                <span className="text-[11px] text-white/70">
+                  100% private · Selfie stays in your browser
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl border border-[#E3B86B]/30 bg-black/25 p-5 backdrop-blur-xs">
+                <p className="text-[11px] font-semibold tracking-wider text-[#E3B86B] uppercase">
+                  Quick Start — Tap Your Skin Goal
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  {(
+                    [
+                      {
+                        goal: 'Glow',
+                        hint: 'Bridal & party radiance',
+                      },
+                      {
+                        goal: 'Tan & Dullness',
+                        hint: 'Brightening de-tan',
+                      },
+                      {
+                        goal: 'Dryness',
+                        hint: 'Deep hydration boost',
+                      },
+                      {
+                        goal: 'Sensitive',
+                        hint: 'Gentle calming care',
+                      },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.goal}
+                      type="button"
+                      onClick={() => openAiSkinMatch(item.goal)}
+                      className="rounded-xl border border-white/15 bg-white/8 p-3 text-left transition hover:border-[#E3B86B] hover:bg-white/15"
+                    >
+                      <span className="block text-xs font-bold text-white">
+                        {item.goal}
+                      </span>
+                      <span className="mt-0.5 block text-[10px] text-white/70">
+                        {item.hint}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -724,7 +832,11 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <AiSkinCheckModal open={aiOpen} onClose={() => setAiOpen(false)} />
+      <AiSkinCheckModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        initialConcern={aiInitialConcern}
+      />
     </div>
   );
 };

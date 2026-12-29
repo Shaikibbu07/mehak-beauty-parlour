@@ -5,17 +5,28 @@ import { useParlour } from '../context/ParlourContext';
 interface AiSkinCheckModalProps {
   open: boolean;
   onClose: () => void;
+  initialConcern?: 'Glow' | 'Tan & Dullness' | 'Dryness' | 'Sensitive';
 }
 
 export const AiSkinCheckModal: React.FC<AiSkinCheckModalProps> = ({
   open,
   onClose,
+  initialConcern,
 }) => {
   const { services, bookSingleService } = useParlour();
   const [selfiePreview, setSelfiePreview] = useState<string | null>(null);
-  const [skinConcern, setSkinConcern] = useState<'Glow' | 'Tan & Dullness' | 'Dryness' | 'Sensitive'>('Glow');
+  const [skinConcern, setSkinConcern] = useState<'Glow' | 'Tan & Dullness' | 'Dryness' | 'Sensitive'>(
+    initialConcern || 'Glow'
+  );
   const [budget, setBudget] = useState<'Under ₹700' | '₹700 – ₹1,500' | '₹1,500+'>('₹700 – ₹1,500');
   const [analyzed, setAnalyzed] = useState(false);
+
+  useEffect(() => {
+    if (open && initialConcern) {
+      setSkinConcern(initialConcern);
+      setAnalyzed(false);
+    }
+  }, [open, initialConcern]);
 
   useEffect(() => {
     if (!open) return;
