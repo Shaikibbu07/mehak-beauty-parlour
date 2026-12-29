@@ -130,7 +130,7 @@ export const CustomerAuthModal: React.FC = () => {
             <Phone className="h-3.5 w-3.5 text-[#C29140]" />
           )}
           {authPromptReason === 'booking'
-            ? 'Login Required to Book'
+            ? 'Warm Welcome · Reserve Your Visit'
             : step === 'verify' && isOwnerPhone
             ? 'Owner Verification'
             : 'Customer Account Login'}
@@ -142,7 +142,7 @@ export const CustomerAuthModal: React.FC = () => {
               ? 'Enter Owner Security PIN'
               : 'Verify 4-Digit OTP'
             : authPromptReason === 'booking'
-            ? 'Login First to Book Appointment'
+            ? 'Quick Check-In for Your Appointment'
             : 'Sign In With Mobile Number'}
         </h2>
         <p className="mt-1 text-xs text-[#6B5E5A]">
@@ -151,7 +151,7 @@ export const CustomerAuthModal: React.FC = () => {
               ? `Enter the 4-digit Owner Security PIN for +91 ${cleanDigits}.`
               : `Enter the 4-digit verification code sent to +91 ${cleanDigits}.`
             : authPromptReason === 'booking'
-            ? 'Enter your 10-digit mobile number to confirm your booking and receive WhatsApp updates.'
+            ? 'Please share your mobile number so we can save your preferred slot and send your confirmation kindly on WhatsApp.'
             : 'Sign in with your mobile number to view your bookings, wallet balance & rewards.'}
         </p>
 

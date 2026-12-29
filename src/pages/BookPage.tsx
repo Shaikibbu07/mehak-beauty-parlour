@@ -222,17 +222,17 @@ export const BookPage: React.FC = () => {
             <Phone className="h-7 w-7 text-[#C29140]" />
           </div>
           <h1 className="mt-4 font-display text-3xl font-bold text-[#681026]">
-            Login First to Book Your Appointment
+            Welcome! Sign In to Reserve Your Visit
           </h1>
           <p className="mt-2 text-sm text-[#6B5E5A]">
-            Enter your mobile number so we can save your booking, pre-fill your
-            details, and send instant WhatsApp confirmation.
+            Please share your mobile number so we can gently save your slot,
+            pre-fill your preferences, and send your confirmation on WhatsApp.
           </p>
           <button
             onClick={() => openCustomerAuthModal('booking')}
             className="mt-6 w-full rounded-full bg-[#681026] py-4 text-sm font-bold text-white shadow-md hover:bg-[#4E0B1C]"
           >
-            Login With Phone Number &amp; Continue
+            Continue With Mobile Number
           </button>
           <a
             href={`https://wa.me/${PARLOUR_INFO.whatsappNumber}?text=${encodeURIComponent(
