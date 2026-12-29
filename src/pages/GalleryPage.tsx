@@ -23,7 +23,7 @@ export const GalleryPage: React.FC = () => {
       : GALLERY_ITEMS.filter((g) => g.category === filter);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3.5 py-1 text-xs font-bold text-[#681026]">
           <Camera className="h-3.5 w-3.5 text-[#C29140]" />
@@ -62,15 +62,17 @@ export const GalleryPage: React.FC = () => {
           <button
             key={item.id}
             onClick={() => setLightbox(item)}
-            className="group overflow-hidden rounded-3xl border border-[#EFE4DA] bg-white text-left shadow-xs transition hover:-translate-y-1 hover:shadow-xl"
+            className="group flex h-full flex-col justify-start overflow-hidden rounded-3xl border border-[#EFE4DA] bg-white text-left shadow-xs transition hover:-translate-y-1 hover:shadow-xl"
           >
-            <div className="relative h-64 overflow-hidden">
+            <div className="relative h-64 w-full shrink-0 overflow-hidden bg-[#F8F1EA]">
               <img
                 src={item.image}
                 alt={item.title}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                className={`h-full w-full object-cover ${
+                  item.imagePosition || 'object-top'
+                } transition duration-500 group-hover:scale-105`}
               />
               <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-[#681026] backdrop-blur-xs">
                 {item.category}

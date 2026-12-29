@@ -21,7 +21,7 @@ export const AboutPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       {/* Founder & Parlour Story */}
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
@@ -150,11 +150,11 @@ export const AboutPage: React.FC = () => {
                       className="h-48 w-full object-cover object-top"
                     />
                   ) : (
-                    <div className="flex h-48 w-full flex-col items-center justify-center bg-gradient-to-br from-[#FDF2F4] to-[#F8F1EA]">
-                      <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#E3B86B] bg-white font-display text-3xl font-bold text-[#681026] shadow-xs">
+                    <div className="flex h-48 w-full flex-col items-center justify-center border-b border-[#C29140]/25 bg-gradient-to-br from-[#4E0B1C] via-[#681026] to-[#2E0914] p-4 text-center">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#E3B86B]/70 bg-[#2E0914]/70 font-display text-3xl font-bold text-[#E3B86B] shadow-md">
                         {initials}
                       </div>
-                      <span className="mt-2.5 text-[10px] font-semibold tracking-wider text-[#8A5D19] uppercase">
+                      <span className="mt-3 text-[10px] font-semibold tracking-wider text-[#F6EBDF]/90 uppercase">
                         Certified Female Specialist
                       </span>
                     </div>

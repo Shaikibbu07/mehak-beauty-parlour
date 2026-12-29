@@ -47,7 +47,8 @@ export const HomePage: React.FC = () => {
     const minPrice = items.length ? Math.min(...items.map((i) => i.price)) : 99;
     const featured = items.find((i) => i.popular) || items[0];
     const image = featured?.image || '/images/facial-glow.jpg';
-    return { category: cat, count: items.length, minPrice, image };
+    const imagePosition = featured?.imagePosition || 'object-top';
+    return { category: cat, count: items.length, minPrice, image, imagePosition };
   });
 
   return (
@@ -142,7 +143,7 @@ export const HomePage: React.FC = () => {
           >
             <RotatingBridalShowcase />
             {/* 5 Signature Beauty Pillars Strip */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold tracking-wider text-[#681026] uppercase">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[10.5px] font-semibold tracking-wider text-[#681026] uppercase">
               {[
                 'Skin Care',
                 'Makeup',
@@ -152,7 +153,7 @@ export const HomePage: React.FC = () => {
               ].map((pillar) => (
                 <span
                   key={pillar}
-                  className="rounded-full border border-[#EFE4DA] bg-white px-3 py-1"
+                  className="whitespace-nowrap rounded-full border border-[#EFE4DA] bg-white px-2.5 py-1"
                 >
                   {pillar}
                 </span>
@@ -204,7 +205,9 @@ export const HomePage: React.FC = () => {
                       alt={pkg.name}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                      className={`h-full w-full object-cover ${
+                        pkg.imagePosition || 'object-top'
+                      } transition duration-500 group-hover:scale-105`}
                     />
                     <span
                       className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-bold tracking-wide uppercase shadow-xs ${
@@ -280,25 +283,28 @@ export const HomePage: React.FC = () => {
             <button
               key={c.category}
               onClick={() => navigateToServiceCategory(c.category)}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[#EFE4DA] bg-white text-left transition hover:border-[#C29140] hover:shadow-xs"
+              className="group flex h-full flex-col justify-start overflow-hidden rounded-2xl border border-[#EFE4DA] bg-white text-left transition hover:border-[#C29140] hover:shadow-xs"
             >
-              <div className="h-28 w-full shrink-0 overflow-hidden bg-[#F8F1EA]">
+              <div className="relative h-28 w-full shrink-0 overflow-hidden bg-[#F8F1EA]">
                 <img
                   src={c.image}
                   alt={c.category}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                  className={`h-full w-full object-cover ${c.imagePosition} transition duration-500 group-hover:scale-105`}
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1015]/20 via-transparent to-transparent" />
               </div>
               <div className="flex flex-1 flex-col justify-between p-3.5">
                 <p className="font-display text-xl font-bold leading-snug text-[#681026]">
                   {c.category}
                 </p>
-                <div className="mt-2 flex items-center justify-between text-[11px]">
-                  <span className="text-[#6B5E5A]">{c.count} services</span>
-                  <span className="font-bold text-[#681026]">
-                    From ₹{c.minPrice.toLocaleString('en-IN')} →
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="shrink-0 text-[#6B5E5A]">
+                    {`${c.count} services`}
+                  </span>
+                  <span className="shrink-0 font-bold text-[#681026]">
+                    {`From ₹${c.minPrice.toLocaleString('en-IN')} →`}
                   </span>
                 </div>
               </div>
@@ -339,8 +345,11 @@ export const HomePage: React.FC = () => {
                     alt={srv.name}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    className={`h-full w-full object-cover ${
+                      srv.imagePosition || 'object-top'
+                    } transition duration-500 group-hover:scale-105`}
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1015]/25 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#681026] backdrop-blur-xs">
                     {srv.availability === 'Both'
                       ? 'Parlour & Home'

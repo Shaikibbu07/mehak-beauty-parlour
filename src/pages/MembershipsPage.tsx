@@ -30,7 +30,7 @@ export const MembershipsPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3.5 py-1 text-xs font-bold text-[#681026]">
           <Crown className="h-3.5 w-3.5 text-[#C29140]" />
@@ -65,10 +65,12 @@ export const MembershipsPage: React.FC = () => {
                 )}
               </div>
 
-              <h2 className="mt-3 font-display text-2xl font-bold text-[#681026]">
+              <h2 className="mt-3 min-h-[3.5rem] font-display text-2xl font-bold leading-snug text-[#681026]">
                 {plan.title}
               </h2>
-              <p className="text-xs text-[#6B5E5A]">{plan.subtitle}</p>
+              <p className="min-h-[2.25rem] text-xs leading-snug text-[#6B5E5A]">
+                {plan.subtitle}
+              </p>
 
               <p className="mt-3 text-xl font-bold text-[#681026]">
                 {plan.priceLabel}

@@ -125,9 +125,9 @@ const AppShell: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-[#FDF9F4] text-[#681026]">
       {!isInternalPortal && <Navbar />}
 
-      <main className="flex-1">
+      <main className="flex-1 pb-12">
         {!isInternalPortal && currentPage !== 'home' && (
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-5 sm:px-6">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-5 pb-1 sm:px-6">
             <button
               type="button"
               onClick={goBack}

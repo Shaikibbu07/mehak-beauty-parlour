@@ -87,7 +87,7 @@ export const BridalPage: React.FC = () => {
   }, [weddingDate, countdownType]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       {/* Bridal Hero */}
       <section className="grid items-center gap-8 overflow-hidden rounded-3xl border border-[#EFE4DA] bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
@@ -162,8 +162,13 @@ export const BridalPage: React.FC = () => {
                   <img
                     src={srv.image}
                     alt={srv.name}
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                    className={`h-full w-full object-cover ${
+                      srv.imagePosition || 'object-top'
+                    } transition duration-500 group-hover:scale-105`}
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1015]/25 via-transparent to-transparent" />
                   <span
                     className={`absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-bold uppercase ${
                       srv.id === 'srv-br-2'

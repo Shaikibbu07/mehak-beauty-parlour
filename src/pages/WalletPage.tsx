@@ -80,7 +80,7 @@ export const WalletPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-16 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-16 px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       {/* Header + Customer Pass */}
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">

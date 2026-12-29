@@ -36,7 +36,7 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       <div className="mb-8">
         <span className="rounded-full bg-[#FDF2F4] px-3.5 py-1 text-xs font-bold text-[#681026]">
           Visit or Message Us Anytime

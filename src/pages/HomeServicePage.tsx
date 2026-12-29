@@ -30,7 +30,7 @@ export const HomeServicePage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-16 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl space-y-16 px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       {/* Hero Banner */}
       <section className="grid items-center gap-8 rounded-3xl border border-[#EFE4DA] bg-gradient-to-br from-[#FDF2F4]/80 via-white to-[#FDF9F4] p-6 sm:p-10 lg:grid-cols-12">
         <div className="lg:col-span-7">
@@ -195,12 +195,12 @@ export const HomeServicePage: React.FC = () => {
                     className="h-40 w-full rounded-xl object-cover object-top"
                   />
                 ) : (
-                  <div className="flex h-40 w-full flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[#FDF2F4] to-[#F8F1EA]">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E3B86B] bg-white font-display text-2xl font-bold text-[#681026] shadow-xs">
+                  <div className="flex h-40 w-full flex-col items-center justify-center rounded-xl border border-[#C29140]/30 bg-gradient-to-br from-[#4E0B1C] via-[#681026] to-[#2E0914] p-3 text-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#E3B86B]/70 bg-[#2E0914]/70 font-display text-2xl font-bold text-[#E3B86B] shadow-md">
                       {initials}
                     </div>
-                    <span className="mt-2 text-[10px] font-semibold tracking-wider text-[#8A5D19] uppercase">
-                      {st.experience} · Verified Female Staff
+                    <span className="mt-2.5 text-[10px] font-semibold tracking-wider text-[#F6EBDF]/90 uppercase">
+                      {st.experience} · Verified Staff
                     </span>
                   </div>
                 )}
@@ -250,8 +250,13 @@ export const HomeServicePage: React.FC = () => {
                   <img
                     src={srv.image}
                     alt={srv.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                    decoding="async"
+                    className={`h-full w-full object-cover ${
+                      srv.imagePosition || 'object-top'
+                    } transition duration-500 group-hover:scale-105`}
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1015]/25 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                     {srv.availability === 'Both' ? 'Parlour & Home' : srv.availability}
                   </span>

@@ -166,7 +166,7 @@ const Service3DBackdropCard: React.FC<{
           </div>
           <button
             onClick={() => onBookService(item.serviceId)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#681026] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4E0B1C]"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#681026] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4E0B1C]"
           >
             Book Service
             <ArrowRight className="h-3.5 w-3.5" />

@@ -109,37 +109,27 @@ export const Navbar: React.FC = () => {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <button
             onClick={() => go('wallet')}
-            className="inline-flex items-center gap-1.5 truncate font-medium transition hover:text-[#681026]"
+            className="inline-flex items-center gap-1.5 font-medium transition hover:text-[#681026]"
           >
             <Sparkles className="h-3 w-3 shrink-0 text-[#C29140]" />
-            Signature Privilege: Pay ₹2,000, Receive ₹2,200 Studio Credit →
+            <span className="sm:hidden">
+              Pay ₹2,000, Get ₹2,200 Studio Credit →
+            </span>
+            <span className="hidden sm:inline">
+              Signature Privilege: Pay ₹2,000, Receive ₹2,200 Studio Credit →
+            </span>
           </button>
 
-          <div className="hidden items-center gap-4 sm:flex">
+          <div className="hidden items-center gap-3 text-[11px] sm:flex">
+            <span className="text-[#8D7B74]">Open Daily · 10 AM – 8:30 PM</span>
+            <span className="text-[#D8CCC4]">|</span>
             <a
               href={`tel:${PARLOUR_INFO.phone.replace(/\s+/g, '')}`}
-              className="text-[#6B5E5A] transition hover:text-[#681026]"
+              className="inline-flex items-center gap-1 font-medium text-[#681026] transition hover:text-[#C29140]"
             >
+              <Phone className="h-3 w-3 text-[#C29140]" />
               {PARLOUR_INFO.phone}
             </a>
-            <span className="text-[#D8CCC4]">|</span>
-            {loggedInCustomerWallet ? (
-              <button
-                onClick={() => go('account')}
-                className="flex items-center gap-1.5 font-semibold text-[#681026] hover:text-[#C29140]"
-              >
-                <Crown className="h-3 w-3 text-[#C29140]" />
-                {loggedInCustomerWallet.customerName}
-              </button>
-            ) : (
-              <button
-                onClick={() => openCustomerAuthModal('general')}
-                className="flex items-center gap-1 font-semibold text-[#681026] hover:text-[#C29140]"
-              >
-                <Phone className="h-3 w-3" />
-                Guest Sign In
-              </button>
-            )}
           </div>
         </div>
       </div>

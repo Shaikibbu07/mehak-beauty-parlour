@@ -49,6 +49,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-th-1',
     image: '/images/real/srv-threading-2.jpg',
+    imagePosition: 'object-[50%_42%]',
     name: 'Eyebrow Shaping Threading',
     category: 'Threading',
     price: 60,
@@ -62,6 +63,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-th-2',
     image: '/images/srv-lips-face.jpg',
+    imagePosition: 'object-center',
     name: 'Upper Lip Threading',
     category: 'Threading',
     price: 40,
@@ -73,6 +75,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-th-3',
     image: '/images/real/srv-threading-3.jpg',
+    imagePosition: 'object-[50%_38%]',
     name: 'Forehead & Chin Threading',
     category: 'Threading',
     price: 70,
@@ -144,6 +147,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-wx-1',
     image: '/images/real/srv-wax-honey.jpg',
+    imagePosition: 'object-center',
     name: 'Full Arms + Underarms Honey Wax',
     category: 'Waxing',
     price: 450,
@@ -155,6 +159,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-wx-2',
     image: '/images/real/srv-wax-1.jpg',
+    imagePosition: 'object-[50%_55%]',
     name: 'Full Legs + Full Arms Rica Wax',
     category: 'Waxing',
     price: 1299,
@@ -167,6 +172,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-wx-3',
     image: '/images/real/srv-wax-body.jpg',
+    imagePosition: 'object-center',
     name: 'Underarms Roll-On Rica Wax',
     category: 'Waxing',
     price: 199,
@@ -177,6 +183,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-wx-4',
     image: '/images/real/srv-wax-oil.jpg',
+    imagePosition: 'object-[50%_62%]',
     name: 'Full Body Luxury Rica Wax',
     category: 'Waxing',
     price: 2199,
@@ -246,6 +253,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-mp-1',
     image: '/images/real/srv-manicure-real.jpg',
+    imagePosition: 'object-[50%_48%]',
     name: 'Classic Rose Spa Manicure',
     category: 'Manicure & Pedicure',
     price: 499,
@@ -256,6 +264,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-mp-2',
     image: '/images/srv-pedicure.jpg',
+    imagePosition: 'object-center',
     name: 'Luxury Bubble Spa Pedicure',
     category: 'Manicure & Pedicure',
     price: 799,
@@ -267,6 +276,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-mp-3',
     image: '/images/srv-gel-nails.jpg',
+    imagePosition: 'object-center',
     name: 'Gel Polish & Minimal Nail Art',
     category: 'Manicure & Pedicure',
     price: 899,
@@ -341,6 +351,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-ms-1',
     image: '/images/real/real-mehndi-cone.jpg',
+    imagePosition: 'object-center',
     name: 'Arabic / Festive Hand Mehndi (Both Hands)',
     category: 'Mehndi & Saree Draping',
     price: 599,
@@ -351,6 +362,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-ms-2',
     image: '/images/real/pexels-mehndi-1.jpg',
+    imagePosition: 'object-center',
     name: 'Bridal Full-Arm Designer Mehndi',
     category: 'Mehndi & Saree Draping',
     price: 3499,
@@ -362,6 +374,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-ms-3',
     image: '/images/real/user-saree-1.jpg',
+    imagePosition: 'object-[50%_28%]',
     name: 'Professional Saree / Lehenga Draping',
     category: 'Mehndi & Saree Draping',
     price: 499,
@@ -392,7 +405,7 @@ export const WALLET_PACKS: WalletPack[] = [
     payAmount: 2000,
     creditAmount: 2200,
     bonusAmount: 200,
-    tag: 'Most Popular · Best Push',
+    tag: 'Most Popular · Best Value',
     expiryMonths: 6,
     perks: [
       '₹200 Free Bonus Credit',
@@ -885,6 +898,17 @@ export const INITIAL_REVIEWS: ReviewItem[] = [
     source: 'Google',
     verified: true,
   },
+  {
+    id: 'rev-6',
+    customerName: 'Ananya Sharma',
+    rating: 5,
+    serviceTag: 'Korean Glass Hydra Facial',
+    date: '4 weeks ago',
+    comment:
+      'The studio is spotless and peaceful, no crowded waiting, and the Korean Hydra Facial gave an instant glass-skin finish before my sister’s engagement.',
+    source: 'Google',
+    verified: true,
+  },
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
@@ -1011,6 +1035,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Sage Green & Gold Kanjivaram Saree Bride',
     category: 'Bridal',
     image: '/images/real/user-saree-1.jpg',
+    imagePosition: 'object-[50%_28%]',
     caption: 'Pastel Kanjivaram silk saree with emerald-polki jewellery & nath.',
     permissionApproved: true,
   },
@@ -1036,6 +1061,22 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     category: 'Festival',
     image: '/images/real/user-bridal-knot.jpg',
     caption: 'Sweat-proof Haldi glow with fresh jasmine tikka & earrings.',
+    permissionApproved: true,
+  },
+  {
+    id: 'gal-mua-1',
+    title: 'Engagement & Reception HD Look',
+    category: 'Bridal',
+    image: '/images/real/pexels-bride-mua-1.jpg',
+    caption: 'Soft-shimmer cocktail eyes, sculpted glow & custom lash set.',
+    permissionApproved: true,
+  },
+  {
+    id: 'gal-mehndi-2',
+    title: 'Bridal Full-Arm Organic Mehndi',
+    category: 'Festival',
+    image: '/images/real/pexels-mehndi-1.jpg',
+    caption: 'Rich dark-stain handcrafted henna motifs for wedding celebrations.',
     permissionApproved: true,
   },
 ];

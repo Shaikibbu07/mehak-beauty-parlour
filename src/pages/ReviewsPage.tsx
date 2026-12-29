@@ -22,7 +22,7 @@ export const ReviewsPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       {/* Header + Google Rating Card */}
       <div className="grid items-center gap-6 rounded-3xl border border-[#EFE4DA] bg-white p-6 shadow-sm sm:p-10 lg:grid-cols-12">
         <div className="lg:col-span-7">

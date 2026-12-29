@@ -34,6 +34,7 @@ export interface ServiceItem {
   durationMins: number;
   description: string;
   image: string;
+  imagePosition?: string;
   availability: ServiceLocationMode;
   isBridalOrDiscounted?: boolean; // triggers 50% max wallet payment rule
   popular?: boolean;
@@ -181,6 +182,7 @@ export interface GalleryItem {
   title: string;
   category: 'Interior' | 'Bridal' | 'Hair' | 'Facial & Glow' | 'Before & After' | 'Festival' | 'Instagram Reel';
   image: string;
+  imagePosition?: string;
   caption: string;
   permissionApproved?: boolean;
 }

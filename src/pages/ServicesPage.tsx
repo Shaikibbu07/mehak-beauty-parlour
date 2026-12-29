@@ -44,7 +44,7 @@ export const ServicesPage: React.FC = () => {
   const totalSelected = bookingServices.reduce((acc, s) => acc + s.price, 0);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6 sm:pt-7">
       <div className="flex flex-col justify-between gap-4 border-b border-[#EFE4DA] pb-6 md:flex-row md:items-end">
         <div>
           <p className="text-[11px] font-semibold tracking-wider text-[#C29140] uppercase">
@@ -165,8 +165,11 @@ export const ServicesPage: React.FC = () => {
                     alt={srv.name}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                    className={`h-full w-full object-cover ${
+                      srv.imagePosition || 'object-top'
+                    } transition duration-500 group-hover:scale-105`}
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1E1015]/25 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#681026] backdrop-blur-xs">
                     {srv.availability === 'At Parlour'
                       ? 'Parlour Only'
