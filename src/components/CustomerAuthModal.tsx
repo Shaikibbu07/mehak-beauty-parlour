@@ -10,9 +10,30 @@ import {
 import { useParlour } from '../context/ParlourContext';
 import { PARLOUR_INFO } from '../data/parlourData';
 import { verifyOwnerCredentials, verifyOwnerPhone } from '../utils/auth';
-import { formatDisplayPhone, isValidStoredPhone } from '../utils/phone';
+import { formatDisplayPhone, isValidStoredPhone, normalizePhone } from '../utils/phone';
 import { WhatsAppLineIcon } from './BrandIcons';
 import { PhoneNumberInput } from './PhoneNumberInput';
+
+interface OtplessIdentity {
+  identityType?: string;
+  identityValue?: string;
+  name?: string;
+}
+
+interface OtplessUser {
+  token?: string;
+  name?: string;
+  mobile?: { number?: string; name?: string } | string;
+  waNumber?: string;
+  waName?: string;
+  identities?: OtplessIdentity[];
+}
+
+declare global {
+  interface Window {
+    otpless?: (user: OtplessUser) => void;
+  }
+}
 
 export const CustomerAuthModal: React.FC = () => {
   const {
@@ -26,6 +47,9 @@ export const CustomerAuthModal: React.FC = () => {
     showToast,
   } = useParlour();
 
+  const [authMethod, setAuthMethod] = useState<'otpless' | 'phone'>(() =>
+    (import.meta.env.VITE_OTPLESS_APP_ID || '').trim() ? 'otpless' : 'phone'
+  );
   const [step, setStep] = useState<'phone' | 'verify'>('phone');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
@@ -37,10 +61,78 @@ export const CustomerAuthModal: React.FC = () => {
   const [error, setError] = useState('');
 
   const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+  const otplessAppId = (import.meta.env.VITE_OTPLESS_APP_ID || '').trim();
 
   const cleanDigits = phone.trim();
   const existingCustomer = wallets.find((w) => w.phone === cleanDigits);
   const formattedPhone = formatDisplayPhone(cleanDigits);
+
+  // Load OTPless v2 SDK when modal is open on the OTPless tab and VITE_OTPLESS_APP_ID is configured
+  useEffect(() => {
+    if (!customerAuthModalOpen || authMethod !== 'otpless' || !otplessAppId) {
+      return;
+    }
+
+    const scriptId = 'otpless-sdk';
+
+    window.otpless = async (user: OtplessUser) => {
+      try {
+        const identityMobile = user?.identities?.find(
+          (i) => i.identityType === 'MOBILE' || i.identityType === 'WHATSAPP'
+        );
+        const rawMobile =
+          (typeof user?.mobile === 'object' ? user.mobile?.number : user?.mobile) ||
+          user?.waNumber ||
+          identityMobile?.identityValue ||
+          '';
+        const displayName =
+          (typeof user?.mobile === 'object' ? user.mobile?.name : undefined) ||
+          user?.waName ||
+          user?.name ||
+          identityMobile?.name ||
+          'Guest';
+
+        const normalized = normalizePhone(rawMobile);
+        if (!normalized) {
+          setError('OTPless did not return a valid mobile number. Please try again.');
+          return;
+        }
+
+        // Security: never auto-elevate owner dashboard without Owner PIN verification
+        if (await verifyOwnerPhone(normalized)) {
+          setPhone(normalized);
+          setAuthMethod('phone');
+          setStep('verify');
+          setGeneratedOtp('');
+          setLiveOtpMode(false);
+          setError('Please enter your 4-digit Owner Security PIN to continue.');
+          return;
+        }
+
+        await loginCustomerWithPhone(normalized, displayName);
+        resetAndClose();
+      } catch {
+        setError('Could not complete OTPless sign-in. Please try again.');
+      }
+    };
+
+    const existingScript = document.getElementById(scriptId);
+    if (existingScript) existingScript.remove();
+
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.type = 'text/javascript';
+    script.src = 'https://otpless.com/v2/auth.js';
+    script.setAttribute('data-appid', otplessAppId);
+    script.async = true;
+    document.body.appendChild(script);
+
+    return () => {
+      const el = document.getElementById(scriptId);
+      if (el) el.remove();
+      delete window.otpless;
+    };
+  }, [customerAuthModalOpen, authMethod, otplessAppId]);
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -226,8 +318,91 @@ export const CustomerAuthModal: React.FC = () => {
             : 'Sign in with your mobile number (India & all countries supported) to view bookings, wallet & rewards.'}
         </p>
 
-        {step === 'phone' ? (
-          <form noValidate onSubmit={handleContinue} className="mt-5 space-y-3.5">
+        {step === 'phone' && (
+          <div className="mt-4 grid grid-cols-2 gap-1.5 rounded-full border border-[#EFE4DA] bg-[#FDF9F4] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMethod('otpless');
+                setError('');
+              }}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold transition ${
+                authMethod === 'otpless'
+                  ? 'bg-[#681026] text-white shadow-xs'
+                  : 'text-[#681026] hover:bg-white'
+              }`}
+            >
+              <WhatsAppLineIcon className="h-3.5 w-3.5" />
+              OTPless Instant
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMethod('phone');
+                setError('');
+              }}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[11px] font-semibold transition ${
+                authMethod === 'phone'
+                  ? 'bg-[#681026] text-white shadow-xs'
+                  : 'text-[#681026] hover:bg-white'
+              }`}
+            >
+              <Phone className="h-3.5 w-3.5" />
+              Mobile / PIN
+            </button>
+          </div>
+        )}
+
+        {step === 'phone' && authMethod === 'otpless' ? (
+          <div className="mt-4 space-y-3">
+            {otplessAppId ? (
+              <div
+                id="otpless-login-page"
+                className="min-h-[180px] overflow-hidden rounded-2xl border border-[#EFE4DA] bg-[#FDF9F4] p-2"
+              />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[#C29140] bg-[#FDF9F4] p-4 text-xs text-[#524944]">
+                <p className="font-bold text-[#681026]">
+                  OTPless Ready — Add Your App ID to Go Live
+                </p>
+                <ol className="mt-2 list-decimal space-y-1 pl-4 text-[11px]">
+                  <li>
+                    Sign up at{' '}
+                    <a
+                      href="https://otpless.com/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#681026] underline"
+                    >
+                      otpless.com
+                    </a>{' '}
+                    and copy your <strong>App ID</strong>.
+                  </li>
+                  <li>
+                    Add <code className="font-semibold">VITE_OTPLESS_APP_ID</code>{' '}
+                    to your Render site Environment Variables.
+                  </li>
+                  <li>
+                    Redeploy — the live WhatsApp / OTPless button will render
+                    right here with zero Meta approval needed!
+                  </li>
+                </ol>
+              </div>
+            )}
+            {error && <p className="text-xs font-semibold text-rose-700">{error}</p>}
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMethod('phone');
+                setError('');
+              }}
+              className="w-full rounded-full border border-[#EFE4DA] bg-white py-2.5 text-xs font-semibold text-[#681026] hover:border-[#C29140]"
+            >
+              Use Mobile Number / Owner PIN Instead
+            </button>
+          </div>
+        ) : step === 'phone' ? (
+          <form noValidate onSubmit={handleContinue} className="mt-4 space-y-3.5">
             <div>
               <label className="mb-1 block text-xs font-semibold text-[#681026]">
                 Country &amp; Mobile Number *
