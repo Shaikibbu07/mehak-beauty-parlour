@@ -1,4 +1,5 @@
 import React from 'react';
+import { useParlour } from '../context/ParlourContext';
 
 interface MehakLogoProps {
   variant?: 'compact' | 'full';
@@ -14,7 +15,8 @@ export const MehakLogo: React.FC<MehakLogoProps> = ({
   variant = 'compact',
   theme = 'light',
 }) => {
-  const isDark = theme === 'dark';
+  const { studioTheme } = useParlour();
+  const isDark = theme === 'dark' || studioTheme === 'midnight-velvet';
   const wordmarkColor = isDark ? 'text-white' : 'text-[#5E0B20]';
   const subColor = isDark ? 'text-[#E3B86B]' : 'text-[#A67832]';
   const tagColor = isDark ? 'text-white/75' : 'text-[#4A3B38]';
