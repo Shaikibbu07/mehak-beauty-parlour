@@ -406,7 +406,7 @@ export const HomePage: React.FC = () => {
           </div>
           <button
             onClick={() => navigate('wallet')}
-            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#E3B86B] px-6 py-3.5 text-xs font-bold text-[#681026] transition hover:bg-white sm:self-center"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#E3B86B] px-6 py-3.5 text-xs font-bold text-[#681026] transition hover:bg-[#F3CFA0] sm:self-center"
           >
             <Wallet className="h-4 w-4" />
             Get My Wallet Card

@@ -232,7 +232,7 @@ export const WalletPage: React.FC = () => {
                   }}
                   className={`mt-6 w-full rounded-full py-3 text-xs font-semibold transition ${
                     popular
-                      ? 'bg-[#E3B86B] text-[#681026] hover:bg-white'
+                      ? 'bg-[#E3B86B] text-[#681026] hover:bg-[#F3CFA0]'
                       : 'bg-[#681026] text-white hover:bg-[#4E0B1C]'
                   }`}
                 >

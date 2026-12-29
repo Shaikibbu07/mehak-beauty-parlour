@@ -72,7 +72,10 @@ export const DigitalWalletCard: React.FC<DigitalWalletCardProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col items-center self-start rounded-2xl bg-white p-2.5 text-[#681026] sm:self-auto">
+        <div
+          data-qr-box="true"
+          className="flex flex-col items-center self-start rounded-2xl bg-white p-2.5 text-[#681026] sm:self-auto"
+        >
           <QRCodeSVG
             value={`MBPWALLET|${wallet.id}|${wallet.phone}`}
             size={compact ? 80 : 96}
