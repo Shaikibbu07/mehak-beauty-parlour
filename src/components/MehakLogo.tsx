@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { useParlour } from '../context/ParlourContext';
 
 interface MehakLogoProps {
@@ -7,90 +7,136 @@ interface MehakLogoProps {
 }
 
 /**
- * Signature Mehak Beauty Parlour crest:
- * Gold serif "M" with delicate female profile silhouette & lotus petals,
- * paired with garnet "MEHAK", gold "BEAUTY PARLOUR", and "BEAUTY BEGINS WITH SKILL".
+ * High-jewelry couture Mehak Beauty Parlour brand mark:
+ * Engraved metallic champagne-gold medallion with royal lotus crown,
+ * calligraphic thick-and-thin serif "M" monogram, and refined serif wordmark.
  */
 export const MehakLogo: React.FC<MehakLogoProps> = ({
   variant = 'compact',
   theme = 'light',
 }) => {
   const { studioTheme } = useParlour();
+  const uid = useId().replace(/:/g, '');
   const isDark = theme === 'dark' || studioTheme === 'midnight-velvet';
-  const wordmarkColor = isDark ? 'text-white' : 'text-[#5E0B20]';
-  const subColor = isDark ? 'text-[#E3B86B]' : 'text-[#A67832]';
-  const tagColor = isDark ? 'text-white/75' : 'text-[#4A3B38]';
-  const garnet = isDark ? '#E3B86B' : '#681026';
-  const gold = isDark ? '#E3B86B' : '#C29140';
 
-  const CrestSvg = ({ className = 'h-9 w-9' }: { className?: string }) => (
-    <svg viewBox="0 0 64 58" className={className} fill="none" aria-hidden="true">
-      {/* Top Lotus Crown */}
-      <path d="M32 3C29.5 8 29.5 13 32 17C34.5 13 34.5 8 32 3Z" fill={garnet} />
+  const goldGradId = `mehakGold-${uid}`;
+  const accentGradId = `mehakAccent-${uid}`;
+
+  const wordmarkColor = isDark ? 'text-[#F6EBDF]' : 'text-[#5E0B20]';
+  const subColor = isDark ? 'text-[#E3B86B]' : 'text-[#A67832]';
+  const tagColor = isDark ? 'text-[#CCB8AE]' : 'text-[#5C4942]';
+
+  const accentPrimary =
+    studioTheme === 'emerald-gold' && !isDark
+      ? '#0F4C3A'
+      : studioTheme === 'rose-pearl' && !isDark
+      ? '#7D2148'
+      : isDark
+      ? '#E3B86B'
+      : '#681026';
+
+  const CrestSvg = ({ className = 'h-10 w-10' }: { className?: string }) => (
+    <svg viewBox="0 0 80 80" className={className} fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={goldGradId} x1="12" y1="8" x2="68" y2="72" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F5DC9C" />
+          <stop offset="48%" stopColor="#C99640" />
+          <stop offset="100%" stopColor="#9E7022" />
+        </linearGradient>
+        <linearGradient id={accentGradId} x1="28" y1="8" x2="52" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={accentPrimary} />
+          <stop offset="100%" stopColor={isDark ? '#C99640' : accentPrimary} />
+        </linearGradient>
+      </defs>
+
+      {/* Outer engraved gold medallion ring & subtle inner hairline halo */}
+      <circle
+        cx="40"
+        cy="40"
+        r="36.5"
+        stroke={`url(#${goldGradId})`}
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="40"
+        cy="40"
+        r="32.5"
+        stroke={`url(#${goldGradId})`}
+        strokeWidth="0.65"
+        strokeOpacity="0.45"
+      />
+
+      {/* Symmetrical Royal Lotus Crown */}
       <path
-        d="M30.5 17C25.5 14 23.5 9.5 24.5 5.5C28 7.5 30 11.5 30.5 17Z"
-        fill={garnet}
-        fillOpacity="0.85"
+        d="M40 10C37.2 14.5 37.2 19.2 40 23C42.8 19.2 42.8 14.5 40 10Z"
+        fill={`url(#${accentGradId})`}
       />
       <path
-        d="M33.5 17C38.5 14 40.5 9.5 39.5 5.5C36 7.5 34 11.5 33.5 17Z"
-        fill={garnet}
-        fillOpacity="0.85"
-      />
-      {/* Stylized Gold M */}
-      <path
-        d="M14 47C16 47 18 45 18.5 41L21 21L30 37L39 21L41.5 41C42 45 44 47 46 47"
-        stroke={gold}
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Delicate Female Profile Silhouette on Right Curve */}
-      <path
-        d="M44 21C47.5 21 50 23.5 49.5 27C49.2 29 51 30.5 50.5 32C50 33 49 33.5 49.5 34.5C50 35.5 49 37 47.5 37.5C46 38 45.5 40 46 43"
-        stroke={gold}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      {/* Lower Lotus Accent */}
-      <path d="M30 46C28 49 28 53 30 55C32 53 32 49 30 46Z" fill={garnet} />
-      <path
-        d="M28.8 55C25 53 23.5 50 24.2 47.5C26.8 49 28.2 51.8 28.8 55Z"
-        fill={garnet}
-        fillOpacity="0.8"
+        d="M38.2 22.8C32.4 20.4 29.8 15.8 31.2 12C34.8 14.2 37.2 18 38.2 22.8Z"
+        fill={`url(#${goldGradId})`}
       />
       <path
-        d="M31.2 55C35 53 36.5 50 35.8 47.5C33.2 49 31.8 51.8 31.2 55Z"
-        fill={garnet}
-        fillOpacity="0.8"
+        d="M41.8 22.8C47.6 20.4 50.2 15.8 48.8 12C45.2 14.2 42.8 18 41.8 22.8Z"
+        fill={`url(#${goldGradId})`}
       />
+
+      {/* Couture Didot-Serif Monogram "M" (Crisp thick & thin architectural contrast) */}
+      {/* Left hairline vertical pillar + bracketed serifs */}
+      <path
+        d="M21 29.5H27.2V31.1H25.1V53.9H28.2V55.5H20.4V53.9H23.1V31.1H21V29.5Z"
+        fill={`url(#${goldGradId})`}
+      />
+      {/* Bold left downward diagonal */}
+      <path
+        d="M24.2 29.5H27.7L41.1 54.4H39.1L24.2 29.5Z"
+        fill={`url(#${goldGradId})`}
+      />
+      {/* Fine right upward diagonal */}
+      <path
+        d="M39.5 54.4L53.2 29.5H54.9L41.1 54.4H39.5Z"
+        fill={`url(#${goldGradId})`}
+      />
+      {/* Bold right pillar + crisp bracketed serifs */}
+      <path
+        d="M52.3 29.5H59V31.1H56.6V53.9H59.4V55.5H50.8V53.9H53.4V31.1H52.3V29.5Z"
+        fill={`url(#${goldGradId})`}
+      />
+
+      {/* Lower Royal Diamond & Micro Petal Finial */}
+      <path
+        d="M40 60.5L42.3 63.2L40 65.9L37.7 63.2Z"
+        fill={`url(#${accentGradId})`}
+      />
+      <circle cx="32.5" cy="63.2" r="1" fill={`url(#${goldGradId})`} />
+      <circle cx="47.5" cy="63.2" r="1" fill={`url(#${goldGradId})`} />
     </svg>
   );
 
   if (variant === 'compact') {
     return (
-      <div className="flex shrink-0 items-center gap-2.5 text-left">
+      <div className="flex shrink-0 items-center gap-3 text-left select-none">
         <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
-            isDark
-              ? 'border-[#E3B86B]/40 bg-white/5'
-              : 'border-[#EBD9C8] bg-[#FDF6F2]'
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-xs ${
+            isDark ? 'bg-[#1F1218]' : 'bg-[#FDF8F4]'
           }`}
         >
-          <CrestSvg className="h-6 w-6" />
+          <CrestSvg className="h-10 w-10" />
         </div>
 
         <div className="whitespace-nowrap">
           <p
-            className={`font-display text-xl font-bold leading-none tracking-[0.06em] ${wordmarkColor}`}
+            className={`font-display text-[22px] font-bold leading-none tracking-[0.12em] ${wordmarkColor}`}
           >
             MEHAK
           </p>
-          <p
-            className={`mt-0.5 text-[9px] font-semibold tracking-[0.22em] uppercase ${subColor}`}
-          >
-            Beauty Parlour
-          </p>
+          <div className="mt-1 flex items-center gap-1.5">
+            <span className="h-[1px] w-2.5 bg-[#C29140]/70" />
+            <p
+              className={`text-[8.5px] font-semibold leading-none tracking-[0.28em] uppercase ${subColor}`}
+            >
+              Beauty Parlour
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -98,62 +144,61 @@ export const MehakLogo: React.FC<MehakLogoProps> = ({
 
   return (
     <div className="inline-flex flex-col items-center text-center select-none">
-      <CrestSvg className="mb-1 h-14 w-16" />
+      <div
+        className={`mb-2.5 flex h-16 w-16 items-center justify-center rounded-full shadow-sm ${
+          isDark ? 'bg-[#1F1218]' : 'bg-[#FDF8F4]'
+        }`}
+      >
+        <CrestSvg className="h-16 w-16" />
+      </div>
+
       <p
-        className={`font-display text-4xl font-bold leading-none tracking-[0.08em] sm:text-5xl ${wordmarkColor}`}
+        className={`font-display text-4xl font-bold leading-none tracking-[0.14em] sm:text-5xl ${wordmarkColor}`}
       >
         MEHAK
       </p>
       <p
-        className={`mt-1 text-xs font-semibold tracking-[0.34em] uppercase ${subColor}`}
+        className={`mt-1.5 text-[11px] font-semibold tracking-[0.38em] uppercase ${subColor}`}
       >
         Beauty Parlour
       </p>
 
-      <div className="mt-2.5 flex w-full max-w-[260px] items-center gap-2">
+      <div className="mt-3 flex w-full max-w-[270px] items-center gap-2">
         <div className="flex flex-1 items-center">
           <span
             className="h-[1px] w-full"
             style={{
-              background: `linear-gradient(to right, transparent, ${gold})`,
+              background: 'linear-gradient(to right, transparent, #C29140)',
             }}
           />
-          <span
-            className="h-1.5 w-1.5 rotate-45"
-            style={{ backgroundColor: gold }}
-          />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#C29140]" />
         </div>
 
-        <svg viewBox="0 0 32 24" className="h-4 w-5 shrink-0" fill="none">
-          <path d="M16 3C14 8 14 13 16 18C18 13 18 8 16 3Z" fill={garnet} />
+        <svg viewBox="0 0 24 20" className="h-3.5 w-4 shrink-0" fill="none">
+          <path d="M12 2C10.2 6.5 10.2 11 12 15.5C13.8 11 13.8 6.5 12 2Z" fill={accentPrimary} />
           <path
-            d="M14.5 18C10.5 15 9.5 11 10.5 7.5C13 9.5 14.5 13 14.5 18Z"
-            fill={garnet}
-            fillOpacity="0.85"
+            d="M10.7 15.5C7 13 6 9.5 7.2 6.5C9.5 8.5 10.7 11.5 10.7 15.5Z"
+            fill="#C29140"
           />
           <path
-            d="M17.5 18C21.5 15 22.5 11 21.5 7.5C19 9.5 17.5 13 17.5 18Z"
-            fill={garnet}
-            fillOpacity="0.85"
+            d="M13.3 15.5C17 13 18 9.5 16.8 6.5C14.5 8.5 13.3 11.5 13.3 15.5Z"
+            fill="#C29140"
           />
         </svg>
 
         <div className="flex flex-1 items-center">
-          <span
-            className="h-1.5 w-1.5 rotate-45"
-            style={{ backgroundColor: gold }}
-          />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#C29140]" />
           <span
             className="h-[1px] w-full"
             style={{
-              background: `linear-gradient(to left, transparent, ${gold})`,
+              background: 'linear-gradient(to left, transparent, #C29140)',
             }}
           />
         </div>
       </div>
 
       <p
-        className={`mt-1.5 text-[10px] font-medium tracking-[0.28em] uppercase ${tagColor}`}
+        className={`mt-2 text-[10px] font-medium tracking-[0.28em] uppercase ${tagColor}`}
       >
         Beauty Begins With Skill
       </p>
