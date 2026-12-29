@@ -153,6 +153,9 @@ a {
 :root[data-theme="midnight-velvet"] .text-\[\#A67832\] {
   color: #E3B86B !important;
 }
+:root[data-theme="midnight-velvet"] .text-emerald-700 {
+  color: #6EE7B7 !important;
+}
 :root[data-theme="midnight-velvet"] .border-\[\#EFE4DA\],
 :root[data-theme="midnight-velvet"] .border-\[\#F1EAE4\],
 :root[data-theme="midnight-velvet"] .border-\[\#F3EDE8\],

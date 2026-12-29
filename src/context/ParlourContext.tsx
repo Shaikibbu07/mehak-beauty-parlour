@@ -4,6 +4,7 @@ import {
   CustomerWallet,
   HomeVisitStatus,
   OfferConfig,
+  OwnerOfferPost,
   PageId,
   ReviewItem,
   ServiceCategory,
@@ -69,6 +70,33 @@ export const STUDIO_THEMES: StudioThemeOption[] = [
     swatchPrimary: '#9A2243',
     swatchBg: '#140B10',
     swatchGold: '#E3B86B',
+  },
+];
+
+export const INITIAL_OFFER_POSTS: OwnerOfferPost[] = [
+  {
+    id: 'ad-bridal-season',
+    badge: 'Owner Signature Offer',
+    title: 'Bridal Trial + Full-Arm Bridal Mehndi Privilege',
+    description:
+      'Reserve your Wedding HD Bridal Package this month and enjoy complimentary trial lipstick & eye look matching with MD Fatimah.',
+    promoTag: 'Save ₹1,500 + Free Trial',
+    category: 'Bridal Packages',
+    validUntil: 'Valid this Wedding Season',
+    active: true,
+    createdAt: 'Posted by MD Fatimah',
+  },
+  {
+    id: 'ad-weekday-glow',
+    badge: 'Mid-Week Glow Deal',
+    title: 'Signature Glow Facial + Free Eyebrow & Upper Lip Threading',
+    description:
+      'Visit Tuesday to Thursday (12 PM – 4 PM) or book with your Phone Wallet Card for complimentary organic cotton threading.',
+    promoTag: '₹1,199 · Free Threading',
+    category: 'Facial & Clean-Up',
+    validUntil: 'Tue – Thu Happy Hours',
+    active: true,
+    createdAt: 'Posted by MD Fatimah',
   },
 ];
 
@@ -181,6 +209,10 @@ interface ParlourContextValue {
   toggleStaffLeave: (staffId: string) => void;
   offers: OfferConfig;
   updateOffers: (next: OfferConfig) => void;
+  offerPosts: OwnerOfferPost[];
+  addOfferPost: (post: Omit<OwnerOfferPost, 'id' | 'active' | 'createdAt'>) => void;
+  toggleOfferPostActive: (id: string) => void;
+  removeOfferPost: (id: string) => void;
 
   // Booking cart & mode
   bookingMode: 'At Parlour' | 'At Home';
@@ -254,7 +286,7 @@ interface ParlourContextValue {
 
 const ParlourContext = createContext<ParlourContextValue | undefined>(undefined);
 
-const STORAGE_KEY = 'mehak_parlour_v11';
+const STORAGE_KEY = 'mehak_parlour_v12';
 const THEME_STORAGE_KEY = 'mehak_theme_v1';
 
 function computeVipTier(totalSpent: number): CustomerWallet['vipTier'] {
@@ -306,6 +338,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   const [bridalSlides, setBridalSlides] = useState<BridalSlide[]>(INITIAL_BRIDAL_SLIDES);
   const [staffMembers, setStaffMembers] = useState<StaffMember[]>(STAFF_MEMBERS);
   const [offers, setOffers] = useState<OfferConfig>(INITIAL_OFFERS);
+  const [offerPosts, setOfferPosts] = useState<OwnerOfferPost[]>(INITIAL_OFFER_POSTS);
   const [bookingMode, setBookingMode] = useState<'At Parlour' | 'At Home'>('At Parlour');
   const [bookingServices, setBookingServices] = useState<ServiceItem[]>([]);
   const [preferredStaff, setPreferredStaff] = useState<string>('Any Available Stylist');
@@ -346,6 +379,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         if (parsed.bridalSlides?.length) setBridalSlides(parsed.bridalSlides);
         if (parsed.staffMembers) setStaffMembers(parsed.staffMembers);
         if (parsed.offers) setOffers(parsed.offers);
+        if (parsed.offerPosts?.length) setOfferPosts(parsed.offerPosts);
         if (parsed.appointments) setAppointments(parsed.appointments);
         if (parsed.wallets?.length) setWallets(parsed.wallets);
         if (parsed.reviews) setReviews(parsed.reviews);
@@ -397,6 +431,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
           bridalSlides,
           staffMembers,
           offers,
+          offerPosts,
           appointments,
           wallets,
           reviews,
@@ -413,6 +448,7 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
     bridalSlides,
     staffMembers,
     offers,
+    offerPosts,
     appointments,
     wallets,
     reviews,
@@ -586,6 +622,36 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
   const removeBridalSlide = (id: string) => {
     setBridalSlides((prev) => (prev.length > 1 ? prev.filter((s) => s.id !== id) : prev));
     showToast('Removed slide from bridal showcase.');
+  };
+
+  const addOfferPost = (
+    post: Omit<OwnerOfferPost, 'id' | 'active' | 'createdAt'>
+  ) => {
+    const next: OwnerOfferPost = {
+      ...post,
+      id: `ad-${Date.now()}`,
+      active: true,
+      createdAt: 'Just posted by MD Fatimah',
+    };
+    setOfferPosts((prev) => [next, ...prev]);
+    logNotification(
+      'Owner Alert',
+      'Website Showcase',
+      `New live offer posted: "${next.title}" (${next.promoTag}).`
+    );
+    showToast(`Published "${next.title}" live on the Customer Website!`);
+  };
+
+  const toggleOfferPostActive = (id: string) => {
+    setOfferPosts((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, active: !p.active } : p))
+    );
+    showToast('Offer visibility updated live.');
+  };
+
+  const removeOfferPost = (id: string) => {
+    setOfferPosts((prev) => prev.filter((p) => p.id !== id));
+    showToast('Offer post removed.');
   };
 
   const updateServicePrice = (serviceId: string, newPrice: number) => {
@@ -1171,6 +1237,10 @@ export const ParlourProvider: React.FC<{ children: React.ReactNode }> = ({
         toggleStaffLeave,
         offers,
         updateOffers,
+        offerPosts,
+        addOfferPost,
+        toggleOfferPostActive,
+        removeOfferPost,
         bookingMode,
         setBookingMode,
         bookingServices,

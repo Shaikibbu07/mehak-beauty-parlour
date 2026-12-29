@@ -13,16 +13,20 @@ import {
   Home,
   ImagePlus,
   Lock,
+  Megaphone,
   MessageCircle,
+  PlusCircle,
   QrCode,
   ShieldCheck,
+  Sparkles,
   Trash2,
   Users,
   Wallet,
   XCircle,
 } from 'lucide-react';
 import { useParlour } from '../context/ParlourContext';
-import { PARLOUR_INFO } from '../data/parlourData';
+import { PARLOUR_INFO, SERVICE_CATEGORIES } from '../data/parlourData';
+import { OwnerOfferPost } from '../types';
 
 type AdminTab =
   | 'appointments'
@@ -50,6 +54,10 @@ export const AdminDashboardPage: React.FC = () => {
     toggleStaffLeave,
     offers,
     updateOffers,
+    offerPosts,
+    addOfferPost,
+    toggleOfferPostActive,
+    removeOfferPost,
     bridalSlides,
     addBridalSlide,
     removeBridalSlide,
@@ -67,6 +75,13 @@ export const AdminDashboardPage: React.FC = () => {
   const [adjustAmount, setAdjustAmount] = useState('200');
   const [adjustReason, setAdjustReason] = useState('Owner Goodwill / Cash Top-up');
   const [offerDraft, setOfferDraft] = useState(offers);
+  const [adBadge, setAdBadge] = useState('Festive Special');
+  const [adTitle, setAdTitle] = useState('');
+  const [adPromoTag, setAdPromoTag] = useState('');
+  const [adCategory, setAdCategory] =
+    useState<OwnerOfferPost['category']>('All Services');
+  const [adValidUntil, setAdValidUntil] = useState('Limited Time Offer');
+  const [adDescription, setAdDescription] = useState('');
   const [newSlideTitle, setNewSlideTitle] = useState('');
   const [newSlideSubtitle, setNewSlideSubtitle] = useState('Royal HD Bridal Look by MD Fatimah');
 
@@ -274,7 +289,7 @@ export const AdminDashboardPage: React.FC = () => {
             { id: 'wallets', label: 'Customer Database & Wallets', icon: Wallet },
             { id: 'retention', label: 'Expiring, Inactive & Birthdays', icon: Cake },
             { id: 'reports', label: 'Staff Commission & Areas', icon: BarChart3 },
-            { id: 'offers', label: 'Prices & Offers', icon: Edit3 },
+            { id: 'offers', label: `Post Ads, Offers & Prices (${offerPosts.filter((o) => o.active).length})`, icon: Megaphone },
             { id: 'growth', label: 'Bridal Photos & QR Stand', icon: QrCode },
             { id: 'logs', label: `WhatsApp Logs (${notifications.length})`, icon: Bell },
           ] as const
@@ -683,13 +698,236 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* TAB 5: Prices & Offers */}
+      {/* TAB 5: Owner Advertisement Studio, Offers & Prices */}
       {activeTab === 'offers' && (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 lg:col-span-5">
-            <h3 className="font-display text-2xl font-bold text-[#681026]">
-              Edit Website Offers Live
-            </h3>
+        <div className="space-y-6">
+          {/* Post & Manage Live Promotional Ads */}
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-3xl border border-[#C29140]/40 bg-white p-6 shadow-xs lg:col-span-5">
+              <div className="flex items-center gap-2">
+                <Megaphone className="h-5 w-5 text-[#C29140]" />
+                <h3 className="font-display text-2xl font-bold text-[#681026]">
+                  Post New Offer / Advertisement
+                </h3>
+              </div>
+              <p className="mt-1 text-xs text-[#6B5E5A]">
+                Publish festive promos, flash deals, or seasonal packages—shows
+                instantly on the Customer Home Page!
+              </p>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!adTitle.trim() || !adPromoTag.trim()) return;
+                  addOfferPost({
+                    badge: adBadge.trim() || 'Special Studio Offer',
+                    title: adTitle.trim(),
+                    promoTag: adPromoTag.trim(),
+                    category: adCategory,
+                    validUntil: adValidUntil.trim() || 'Limited Time',
+                    description:
+                      adDescription.trim() ||
+                      'Reserve online or message MD Fatimah on WhatsApp to claim this exclusive offer.',
+                  });
+                  setAdTitle('');
+                  setAdPromoTag('');
+                  setAdDescription('');
+                }}
+                className="mt-4 space-y-3 text-xs"
+              >
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-semibold text-[#681026]">
+                      Promo Badge
+                    </label>
+                    <input
+                      type="text"
+                      value={adBadge}
+                      onChange={(e) => setAdBadge(e.target.value)}
+                      placeholder="e.g., Festive Special"
+                      className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#681026]">
+                      Discount / Price Tag *
+                    </label>
+                    <input
+                      required
+                      type="text"
+                      value={adPromoTag}
+                      onChange={(e) => setAdPromoTag(e.target.value)}
+                      placeholder="e.g., Flat 25% Off"
+                      className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-semibold text-[#681026]">
+                    Advertisement Title *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={adTitle}
+                    onChange={(e) => setAdTitle(e.target.value)}
+                    placeholder="e.g., Weekend Hydra Facial + Free Threading"
+                    className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="font-semibold text-[#681026]">
+                      Target Category
+                    </label>
+                    <select
+                      value={adCategory}
+                      onChange={(e) =>
+                        setAdCategory(
+                          e.target.value as OwnerOfferPost['category']
+                        )
+                      }
+                      className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+                    >
+                      <option value="All Services">All Services</option>
+                      <option value="Wallet Bonus">Wallet Bonus</option>
+                      {SERVICE_CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="font-semibold text-[#681026]">
+                      Valid Until
+                    </label>
+                    <input
+                      type="text"
+                      value={adValidUntil}
+                      onChange={(e) => setAdValidUntil(e.target.value)}
+                      placeholder="e.g., Valid till Sunday"
+                      className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-semibold text-[#681026]">
+                    Short Details
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={adDescription}
+                    onChange={(e) => setAdDescription(e.target.value)}
+                    placeholder="Describe who it's for & what's included..."
+                    className="mt-1 w-full rounded-xl border border-[#EFE4DA] px-3 py-2"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#681026] py-3 font-bold text-white shadow-sm hover:bg-[#4E0B1C]"
+                >
+                  <PlusCircle className="h-4 w-4 text-[#E3B86B]" />
+                  Publish Live Advertisement
+                </button>
+              </form>
+            </div>
+
+            <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-2xl font-bold text-[#681026]">
+                  Live &amp; Scheduled Advertisements ({offerPosts.length})
+                </h3>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#FDF2F4] px-3 py-1 text-[11px] font-bold text-[#681026]">
+                  <Sparkles className="h-3 w-3 text-[#C29140]" />
+                  Synced to Customer Home Page
+                </span>
+              </div>
+
+              <div className="mt-4 space-y-3">
+                {offerPosts.map((post) => {
+                  const shareText = encodeURIComponent(
+                    `✨ *${post.badge}* at Mehak Beauty Parlour!\n*${post.title}* — *${post.promoTag}*\n${post.description}\n(${post.validUntil})\nBook now or call +91 90145 67206`
+                  );
+                  return (
+                    <div
+                      key={post.id}
+                      className={`rounded-2xl border p-4 text-xs transition ${
+                        post.active
+                          ? 'border-[#C29140]/50 bg-[#FDF9F4]'
+                          : 'border-[#EFE4DA] bg-stone-50 opacity-75'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-full bg-[#681026] px-2.5 py-0.5 text-[10px] font-bold text-[#E3B86B]">
+                              {post.badge}
+                            </span>
+                            <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#681026]">
+                              {post.category}
+                            </span>
+                            <span className="text-[10px] text-[#6B5E5A]">
+                              · {post.validUntil}
+                            </span>
+                          </div>
+                          <h4 className="mt-1.5 font-display text-xl font-bold text-[#681026]">
+                            {post.title}
+                          </h4>
+                          <p className="mt-0.5 font-bold text-emerald-700">
+                            {post.promoTag}
+                          </p>
+                          <p className="mt-1 text-[#6B5E5A]">
+                            {post.description}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleOfferPostActive(post.id)}
+                            className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${
+                              post.active
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-stone-200 text-stone-700'
+                            }`}
+                          >
+                            {post.active ? 'Live' : 'Paused'}
+                          </button>
+                          <a
+                            href={`https://wa.me/?text=${shareText}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-full bg-[#681026] px-3 py-1.5 text-[11px] font-semibold text-white"
+                          >
+                            <MessageCircle className="h-3 w-3" /> Share Ad
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => removeOfferPost(post.id)}
+                            className="rounded-full border border-rose-200 p-1.5 text-rose-700 hover:bg-rose-50"
+                            title="Delete offer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-3xl border border-[#EFE4DA] bg-white p-6 lg:col-span-5">
+              <h3 className="font-display text-2xl font-bold text-[#681026]">
+                Edit Main Banners Live
+              </h3>
             <div className="mt-4 space-y-3 text-xs">
               <div>
                 <label className="font-semibold">Main Wallet Banner Text</label>
@@ -785,6 +1023,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
           </div>
         </div>
       )}

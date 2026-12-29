@@ -193,3 +193,16 @@ export interface OfferConfig {
   reviewRewardAmount: number;
   referralRewardAmount: number;
 }
+
+export interface OwnerOfferPost {
+  id: string;
+  badge: string;
+  title: string;
+  description: string;
+  promoTag: string;
+  category: ServiceCategory | 'All Services' | 'Wallet Bonus';
+  validUntil: string;
+  active: boolean;
+  createdAt: string;
+}
+
