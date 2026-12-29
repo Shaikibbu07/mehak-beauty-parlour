@@ -62,8 +62,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-th-2',
-    image: '/images/srv-lips-face.jpg',
-    imagePosition: 'object-center',
+    image: '/images/real/srv-threading-new2.jpg',
+    imagePosition: 'object-[50%_45%]',
     name: 'Upper Lip Threading',
     category: 'Threading',
     price: 40,
@@ -74,8 +74,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-th-3',
-    image: '/images/real/srv-threading-3.jpg',
-    imagePosition: 'object-[50%_38%]',
+    image: '/images/real/srv-threading-new1.jpg',
+    imagePosition: 'object-[50%_75%]',
     name: 'Forehead & Chin Threading',
     category: 'Threading',
     price: 70,
@@ -85,7 +85,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-th-4',
-    image: '/images/srv-brows.jpg',
+    image: '/images/real/srv-threading-new4.jpg',
+    imagePosition: 'object-[50%_38%]',
     name: 'Full Face Threading',
     category: 'Threading',
     price: 220,
@@ -122,7 +123,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-fa-3',
-    image: '/images/real/srv-facial-hydra.jpg',
+    image: '/images/real/srv-hydra-new.jpg',
+    imagePosition: 'object-center',
     name: 'Korean Glass Hydra Facial',
     category: 'Facial & Clean-Up',
     price: 2499,
@@ -146,8 +148,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   // Waxing
   {
     id: 'srv-wx-1',
-    image: '/images/real/srv-wax-honey.jpg',
-    imagePosition: 'object-center',
+    image: '/images/real/srv-wax-new2.jpg',
+    imagePosition: 'object-[50%_72%]',
     name: 'Full Arms + Underarms Honey Wax',
     category: 'Waxing',
     price: 450,
@@ -171,8 +173,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-wx-3',
-    image: '/images/real/srv-wax-body.jpg',
-    imagePosition: 'object-center',
+    image: '/images/real/srv-wax-rollon.jpg',
+    imagePosition: 'object-[50%_55%]',
     name: 'Underarms Roll-On Rica Wax',
     category: 'Waxing',
     price: 199,
@@ -182,8 +184,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-wx-4',
-    image: '/images/real/srv-wax-oil.jpg',
-    imagePosition: 'object-[50%_62%]',
+    image: '/images/real/srv-wax-pot.jpg',
+    imagePosition: 'object-center',
     name: 'Full Body Luxury Rica Wax',
     category: 'Waxing',
     price: 2199,
@@ -195,7 +197,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   // Hair Services
   {
     id: 'srv-hr-1',
-    image: '/images/real/srv-haircut.jpg',
+    image: '/images/real/srv-smoothening.jpg',
+    imagePosition: 'object-center',
     name: 'Signature Haircut & Blowdry',
     category: 'Hair Services',
     price: 599,
@@ -207,7 +210,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-hr-2',
-    image: '/images/real/srv-hairspa.jpg',
+    image: '/images/real/srv-hairspa-new.jpg',
+    imagePosition: 'object-center',
     name: 'L’Oréal Deep Nourishing Hair Spa',
     category: 'Hair Services',
     price: 999,
@@ -220,6 +224,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-hr-3',
     image: '/images/real/srv-haircolor.jpg',
+    imagePosition: 'object-[50%_30%]',
     name: 'Global Hair Colour / Root Touch-Up',
     category: 'Hair Services',
     price: 1899,
@@ -231,6 +236,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   {
     id: 'srv-hr-4',
     image: '/images/real/srv-silk-hair.jpg',
+    imagePosition: 'object-[50%_35%]',
     name: 'Keratin Smoothness Treatment',
     category: 'Hair Services',
     price: 3999,
@@ -240,7 +246,8 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-hr-5',
-    image: '/images/real/srv-smoothening.jpg',
+    image: '/images/real/srv-straightening-new.jpg',
+    imagePosition: 'object-center',
     name: 'Hair Smoothening / Straightening',
     category: 'Hair Services',
     price: 4499,
@@ -263,7 +270,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-mp-2',
-    image: '/images/srv-pedicure.jpg',
+    image: '/images/real/srv-pedicure-session.jpg',
     imagePosition: 'object-center',
     name: 'Luxury Bubble Spa Pedicure',
     category: 'Manicure & Pedicure',
@@ -275,7 +282,7 @@ export const INITIAL_SERVICES: ServiceItem[] = [
   },
   {
     id: 'srv-mp-3',
-    image: '/images/srv-gel-nails.jpg',
+    image: '/images/real/srv-gel-nails-new.jpg',
     imagePosition: 'object-center',
     name: 'Gel Polish & Minimal Nail Art',
     category: 'Manicure & Pedicure',
